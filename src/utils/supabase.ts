@@ -1,5 +1,5 @@
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
-import type { GymSettings, Holiday, OccupancyCount, PunchType, StaffMember, TimeRecord } from '../types';
+import type { GymSettings, OccupancyCount, StaffMember } from '../types';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -46,20 +46,6 @@ interface StaffRow {
   scheduled_shift: string;
 }
 
-interface TimeRecordRow {
-  id: string;
-  staff_id: string;
-  staff_name: string;
-  staff_role: string;
-  date: string;
-  time: string;
-  timestamp: number;
-  type: TimeRecord['type'];
-  location: string;
-  notes: string | null;
-  code: string;
-}
-
 function throwOnError(error: { message: string } | null): void {
   if (error) throw new Error(error.message);
 }
@@ -77,22 +63,17 @@ export async function fetchProfile(userId: string): Promise<UserProfile> {
 
 export async function fetchStaff(isManager: boolean, token?: string): Promise<StaffMember[]> {
   const supabase = getSupabase();
-  const [{ data: staffRows, error: staffError }, payrollResult, profilesResult] = await Promise.all([
+  const [{ data: staffRows, error: staffError }, profilesResult] = await Promise.all([
     isManager
       ? supabase.rpc('read_manager_staff')
       : supabase.rpc('read_own_staff', { p_token: token ?? null }),
-    isManager
-      ? supabase.from('staff_payroll').select('staff_id, hourly_rate')
-      : Promise.resolve({ data: [], error: null }),
     isManager
       ? supabase.from('profiles').select('staff_id').eq('role', 'professor')
       : Promise.resolve({ data: [], error: null }),
   ]);
   throwOnError(staffError);
-  throwOnError(payrollResult.error);
   throwOnError(profilesResult.error);
 
-  const rates = new Map((payrollResult.data || []).map((row) => [row.staff_id, Number(row.hourly_rate)]));
   const linkedStaffIds = new Set((profilesResult.data || []).map((row) => row.staff_id).filter(Boolean));
 
   return ((staffRows || []) as StaffRow[]).map((row) => ({
@@ -105,21 +86,8 @@ export async function fetchStaff(isManager: boolean, token?: string): Promise<St
     color: row.color,
     active: row.active,
     scheduledShift: row.scheduled_shift,
-    hourlyRate: isManager ? rates.get(row.id) || 0 : 0,
     hasLoginAccount: isManager ? linkedStaffIds.has(row.id) : undefined,
   }));
-}
-
-export async function updateStaffHourlyRate(staffId: string, hourlyRate: number): Promise<void> {
-  const supabase = getSupabase();
-  const { error } = await supabase
-    .from('staff_payroll')
-    .upsert({
-      staff_id: staffId,
-      hourly_rate: Number(hourlyRate),
-      updated_at: new Date().toISOString(),
-    });
-  throwOnError(error);
 }
 
 export interface ProfessorSession {
@@ -176,48 +144,6 @@ export async function importOccupancyCounts(counts: OccupancyCount[]): Promise<v
   }
 }
 
-export async function fetchTimeRecords(token?: string): Promise<TimeRecord[]> {
-  const supabase = getSupabase();
-  const rows: TimeRecordRow[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase
-      .rpc('read_shared_punches', { p_token: token ?? null })
-      .order('timestamp', { ascending: false })
-      .order('id', { ascending: false })
-      .range(from, from + 999);
-    throwOnError(error);
-    rows.push(...(data || []) as TimeRecordRow[]);
-    if (!data || data.length < 1000) break;
-  }
-
-  return rows.map(mapTimeRecord);
-}
-
-function mapTimeRecord(row: TimeRecordRow): TimeRecord {
-  return {
-    id: row.id,
-    staffId: row.staff_id,
-    staffName: row.staff_name,
-    staffRole: row.staff_role,
-    date: row.date,
-    time: row.time,
-    timestamp: row.timestamp,
-    type: row.type,
-    location: row.location,
-    notes: row.notes || undefined,
-    code: row.code,
-  };
-}
-
-export async function fetchHolidays(): Promise<Holiday[]> {
-  const { data, error } = await getSupabase()
-    .from('holidays')
-    .select('date, name')
-    .order('date');
-  throwOnError(error);
-  return (data || []).map((row) => ({ date: row.date, name: row.name }));
-}
-
 export async function saveStaff(staffList: StaffMember[]): Promise<void> {
   const supabase = getSupabase();
   const staffRows = staffList.map((staff) => ({
@@ -230,21 +156,10 @@ export async function saveStaff(staffList: StaffMember[]): Promise<void> {
     phone: staff.phone || null,
     color: staff.color,
     active: staff.active,
-    scheduled_shift: staff.scheduledShift,
+    scheduled_shift: staff.scheduledShift ?? "",
   }));
   const { error: staffError } = await supabase.rpc('save_manager_staff', { p_staff: staffRows });
   throwOnError(staffError);
-
-  const payrollRows = staffList
-    .filter((staff) => Number.isFinite(staff.hourlyRate) && staff.hourlyRate > 0)
-    .map((staff) => ({
-      staff_id: staff.id,
-      hourly_rate: staff.hourlyRate,
-    }));
-  if (payrollRows.length > 0) {
-    const { error: payrollError } = await supabase.from('staff_payroll').upsert(payrollRows);
-    throwOnError(payrollError);
-  }
 
 }
 
@@ -269,108 +184,11 @@ export async function saveGymSettings(settings: GymSettings): Promise<void> {
   throwOnError(error);
 }
 
-export async function registerTimePunch(
-  staffId: string,
-  type: PunchType,
-  location: string,
-  notes?: string,
-  token?: string,
-): Promise<TimeRecord> {
-  const { data, error } = await getSupabase().rpc('register_shared_punch', {
-    p_staff_id: staffId,
-    p_type: type,
-    p_location: location,
-    p_notes: notes ?? null,
-    p_token: token ?? null,
-  }).single();
-  throwOnError(error);
-  return mapTimeRecord(data as TimeRecordRow);
-}
-
-export async function saveHoliday(holiday: Holiday): Promise<void> {
-  const { error } = await getSupabase().from('holidays').upsert(holiday);
-  throwOnError(error);
-}
-
-export async function deleteHoliday(date: string): Promise<void> {
-  const { error } = await getSupabase().from('holidays').delete().eq('date', date);
-  throwOnError(error);
-}
-
 export async function linkStaffAccount(email: string, staffId: string): Promise<void> {
   const { error } = await getSupabase().rpc('link_staff_account', {
     p_email: email,
     p_staff_id: staffId,
   });
-  throwOnError(error);
-}
-
-export async function importLocalPayrollData(
-  staffList: StaffMember[],
-  records: TimeRecord[],
-): Promise<void> {
-  const supabase = getSupabase();
-  const staffRows = staffList.map((staff) => ({
-    id: staff.id,
-    name: staff.name,
-    username: staff.username ? staff.username.trim().toLowerCase() : null,
-    pin: staff.pin ? staff.pin.trim() : null,
-    role: staff.role,
-    email: staff.email || null,
-    phone: staff.phone || null,
-    color: staff.color,
-    active: staff.active,
-    scheduled_shift: staff.scheduledShift,
-  }));
-  const { error: staffError } = await supabase.rpc('save_manager_staff', { p_staff: staffRows });
-  throwOnError(staffError);
-
-  const payrollRows = staffList
-    .filter((staff) => Number.isFinite(staff.hourlyRate) && staff.hourlyRate > 0)
-    .map((staff) => ({
-      staff_id: staff.id,
-      hourly_rate: staff.hourlyRate,
-    }));
-  if (payrollRows.length > 0) {
-    const { error: payrollError } = await supabase.from('staff_payroll').upsert(payrollRows);
-    throwOnError(payrollError);
-  }
-
-  const timeRows = records
-    .filter((record) => !record.id.startsWith('tr-seed-') && record.id !== 'tr-today-1')
-    .map((record) => ({
-      id: record.id,
-      staff_id: record.staffId,
-      staff_name: record.staffName,
-      staff_role: record.staffRole,
-      date: record.date,
-      time: record.time,
-      timestamp: record.timestamp,
-      type: record.type,
-      location: record.location,
-      notes: record.notes || null,
-      code: record.code,
-    }));
-  for (let from = 0; from < timeRows.length; from += 500) {
-    const { error: timeError } = await supabase.from('time_records').upsert(timeRows.slice(from, from + 500));
-    throwOnError(timeError);
-  }
-}
-
-export async function fetchPayrollMigrationStatus(): Promise<boolean> {
-  const { data, error } = await getSupabase()
-    .from('app_config')
-    .select('value')
-    .eq('key', 'payroll_migration_complete')
-    .maybeSingle();
-  throwOnError(error);
-  return data?.value === true;
-}
-
-export async function completePayrollMigration(): Promise<void> {
-  const { error } = await getSupabase()
-    .from('app_config')
-    .upsert({ key: 'payroll_migration_complete', value: true, updated_at: new Date().toISOString() });
   throwOnError(error);
 }
 

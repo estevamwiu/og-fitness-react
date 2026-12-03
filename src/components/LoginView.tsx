@@ -121,7 +121,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onStaffLoggedIn, theme, on
               className="absolute left-1/2 top-1/2 w-[185%] max-w-none -translate-x-1/2 -translate-y-1/2"
             />
           </h1>
-          <p className="text-xs text-[#777]">Sistema de Ponto Eletrônico & Fechamento de Horas</p>
+          <p className="text-xs text-[#777]">Contagem de alunos por horário</p>
         </div>
 
         {/* Login Type Switcher (Professor vs Gestor) */}

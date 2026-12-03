@@ -1,5 +1,3 @@
-export type PunchType = 'ENTRADA' | 'SAIDA';
-
 export interface StaffMember {
   id: string;
   name: string;
@@ -11,23 +9,8 @@ export interface StaffMember {
   avatar?: string;
   color: string;
   active: boolean;
-  scheduledShift: string; // e.g. "06:00 - 14:00", "14:00 - 22:00"
-  hourlyRate: number; // Valor pago por hora em R$ (ex: 45.00)
+  scheduledShift?: string; // Legacy database field, no longer used by the app
   hasLoginAccount?: boolean;
-}
-
-export interface TimeRecord {
-  id: string;
-  staffId: string;
-  staffName: string;
-  staffRole: string;
-  date: string; // YYYY-MM-DD
-  time: string; // HH:mm:ss
-  timestamp: number;
-  type: PunchType;
-  location: string;
-  notes?: string;
-  code: string; // Electronic receipt voucher code (e.g., "PG-8492-CD")
 }
 
 export interface ZoneBreakdown {
@@ -68,58 +51,4 @@ export interface GymSettings {
     funcional: string;
     outros: string;
   };
-}
-
-export interface DailyStaffSummary {
-  staffId: string;
-  staffName: string;
-  role: string;
-  date: string;
-  entrada?: string;
-  saida?: string;
-  totalWorkedMinutes: number;
-  status: 'EM_TURNO' | 'FINALIZADO' | 'NAO_INICIADO';
-  records: TimeRecord[];
-}
-
-export interface DayPayrollDetail {
-  date: string; // YYYY-MM-DD
-  dayOfWeek: string; // "Segunda-feira", "Domingo", etc.
-  isSunday: boolean;
-  isHoliday: boolean;
-  isDoubleRate: boolean; // true if Sunday or Holiday
-  holidayName?: string;
-  entrada?: string;
-  saida?: string;
-  workedMinutes: number;
-  workedHours: number;
-  baseHourlyRate: number;
-  multiplier: number; // 1 or 2
-  effectiveHourlyRate: number; // baseHourlyRate * multiplier
-  dailyTotal: number; // workedHours * effectiveHourlyRate
-}
-
-export interface MonthlyPayrollSummary {
-  staffId: string;
-  staffName: string;
-  role: string;
-  color: string;
-  baseHourlyRate: number;
-  month: string; // YYYY-MM
-  regularMinutes: number;
-  regularHours: number;
-  sundayHolidayMinutes: number;
-  sundayHolidayHours: number;
-  totalWorkedMinutes: number;
-  totalWorkedHours: number;
-  regularEarnings: number; // regularHours * baseHourlyRate
-  sundayHolidayEarnings: number; // sundayHolidayHours * (baseHourlyRate * 2)
-  totalGrossSalary: number; // regularEarnings + sundayHolidayEarnings
-  daysWorkedCount: number;
-  daysBreakdown: DayPayrollDetail[];
-}
-
-export interface Holiday {
-  date: string;
-  name: string;
 }

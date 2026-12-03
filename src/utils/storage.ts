@@ -1,9 +1,8 @@
-import { GymSettings, StaffMember, OccupancyCount, TimeRecord } from '../types';
+import { GymSettings, StaffMember, OccupancyCount } from '../types';
 
 const SETTINGS_KEY = 'condogym_settings_v1';
 const STAFF_KEY = 'condogym_staff_v1';
 const OCCUPANCY_KEY = 'condogym_occupancy_v1';
-const TIME_RECORDS_KEY = 'condogym_time_records_v1';
 
 function stripStaffPin({ pin: _pin, ...staff }: StaffMember): StaffMember {
   return staff;
@@ -67,7 +66,7 @@ export const storage = {
     const records = readRecords<StaffMember>(STAFF_KEY, (staff) =>
       demoStaff.has(staff.id) && demoStaff.get(staff.id) === staff.username,
     );
-    const staff = records.map((member) => ({ ...stripStaffPin(member), hourlyRate: member.hourlyRate ?? 0 }));
+    const staff = records.map(stripStaffPin);
     if (records.some((member) => 'pin' in member)) {
       try {
         this.saveStaff(staff);
@@ -92,30 +91,5 @@ export const storage = {
 
   saveOccupancy(counts: OccupancyCount[]) {
     localStorage.setItem(OCCUPANCY_KEY, JSON.stringify(counts));
-  },
-
-  getTimeRecords(): TimeRecord[] {
-    return readRecords<TimeRecord>(TIME_RECORDS_KEY, (record) =>
-      /^tr-seed-\d+$/.test(record.id) || record.id === 'tr-today-1',
-    );
-  },
-
-  saveTimeRecords(records: TimeRecord[]) {
-    localStorage.setItem(TIME_RECORDS_KEY, JSON.stringify(records));
-  },
-
-  getLocalPayrollData(): { staff: StaffMember[]; records: TimeRecord[] } | null {
-    const staff = this.getStaff();
-    const records = this.getTimeRecords();
-    return staff.length || records.length ? { staff, records } : null;
-  },
-
-  hasLocalPayrollData(): boolean {
-    return this.getLocalPayrollData() !== null;
-  },
-
-  clearLocalPayrollData() {
-    localStorage.removeItem(STAFF_KEY);
-    localStorage.removeItem(TIME_RECORDS_KEY);
   },
 };

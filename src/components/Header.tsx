@@ -1,33 +1,27 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Dumbbell, 
   Clock, 
   Users, 
   Bell, 
   Settings as SettingsIcon, 
-  UserCheck, 
   FileSpreadsheet, 
-  Timer,
   BarChart3,
   ShieldCheck,
   Sun,
   Moon,
   LogOut
 } from 'lucide-react';
-import { GymSettings, StaffMember, OccupancyCount, TimeRecord } from '../types';
-import { getNext30MinSlot, formatSecondsToCountdown, formatDateKey } from '../utils/timeUtils';
+import { GymSettings, OccupancyCount } from '../types';
+import { getNext30MinSlot, formatSecondsToCountdown } from '../utils/timeUtils';
 import { soundEffects } from '../utils/audioAlert';
 
 interface HeaderProps {
   settings: GymSettings;
-  staffList: StaffMember[];
   todayCounts: OccupancyCount[];
-  timeRecords: TimeRecord[];
   activeTab: string;
   setActiveTab: (tab: string) => void;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
-  onOpenTimeClock: () => void;
   onOpenQuickCount: () => void;
   onOpenSettings: () => void;
   isManager: boolean;
@@ -37,14 +31,11 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({
   settings,
-  staffList,
   todayCounts,
-  timeRecords,
   activeTab,
   setActiveTab,
   theme,
   onToggleTheme,
-  onOpenTimeClock,
   onOpenQuickCount,
   onOpenSettings,
   isManager,
@@ -79,22 +70,6 @@ export const Header: React.FC<HeaderProps> = ({
   const currentCountVal = latestCount ? latestCount.count : 0;
   const occupancyRate = Math.min(100, Math.round((currentCountVal / settings.maxCapacity) * 100));
 
-  // Determine active staff on duty from the latest entry or exit.
-  const activeStaffIds = new Set<string>();
-  staffList.forEach((staff) => {
-    const userRecords = timeRecords
-      .filter((r) => r.staffId === staff.id && r.date === formatDateKey() && (r.type === 'ENTRADA' || r.type === 'SAIDA'))
-      .sort((a, b) => a.timestamp - b.timestamp);
-    if (userRecords.length > 0) {
-      const last = userRecords[userRecords.length - 1];
-      if (last.type === 'ENTRADA') {
-        activeStaffIds.add(staff.id);
-      }
-    }
-  });
-
-  const activeStaffMembers = staffList.filter((s) => activeStaffIds.has(s.id));
-
   // Capacity color status
   const getCapacityColor = () => {
     if (currentCountVal >= settings.maxCapacity) return 'bg-[#cc0000]/20 text-[#ff4444] border-[#cc0000]/40';
@@ -116,16 +91,6 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         <div className="flex items-center gap-3 sm:gap-6 ml-auto">
-          {/* Status do Colaborador */}
-          <div className="hidden sm:block text-right">
-            <p className="text-[10px] text-[#777] uppercase tracking-widest">Status do Colaborador</p>
-            <p className="text-xs font-medium text-[#E2E8F0]">
-              {activeStaffMembers.length > 0 
-                ? `● Em Serviço (${activeStaffMembers.map(s => s.name.split(' ')[0]).join(', ')})`
-                : '○ Nenhum em Turno'}
-            </p>
-          </div>
-
           {/* Real-time Clock */}
           <div className="flex items-center gap-1.5 bg-[#141414] px-3 py-1 rounded-lg border border-[#2a2a2a] font-mono text-[#e0e0e0]">
             <Clock className="w-3.5 h-3.5 text-[#00F201]" />
@@ -192,7 +157,7 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="text-xl font-semibold tracking-tight text-white">OG FITNESS</span>
               <span className="text-[#777] font-normal text-xs sm:text-sm">| {settings.gymName}</span>
             </div>
-            <p className="text-[11px] text-[#777] uppercase tracking-widest mt-0.5">Contagem 30min & Ponto Eletrônico</p>
+            <p className="text-[11px] text-[#777] uppercase tracking-widest mt-0.5">Contagem de alunos por horário</p>
           </div>
         </div>
 
@@ -231,15 +196,7 @@ export const Header: React.FC<HeaderProps> = ({
             <span>Registrar Alunos</span>
           </button>
 
-          {/* Secondary Quick Action: Bater Ponto */}
-          <button
-            onClick={onOpenTimeClock}
-            className="flex items-center gap-1.5 bg-[#1a1a1a] hover:bg-[#222222] border border-[#2a2a2a] hover:border-[#333] text-[#e0e0e0] font-medium px-3.5 py-2.5 rounded-xl text-xs transition-all active:scale-95"
-            id="btn-quick-punch"
-          >
-            <Timer className="w-4 h-4 text-[#E2E8F0]" />
-            <span>Bater Ponto</span>
-          </button>
+
         </div>
       </div>
 
@@ -269,17 +226,6 @@ export const Header: React.FC<HeaderProps> = ({
           <span>Planilha Excel (Histórico)</span>
         </button>
 
-        <button
-          onClick={() => setActiveTab('timeclock')}
-          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
-            activeTab === 'timeclock'
-              ? 'bg-[#1a1a1a] text-[#00F201] border border-[#00F201]/40 font-semibold'
-              : 'text-[#777] hover:text-[#e0e0e0] hover:bg-[#141414]'
-          }`}
-        >
-          <Timer className="w-4 h-4" />
-          <span>Ponto & Espelho de Horas</span>
-        </button>
 
         {isManager && <button
           onClick={() => setActiveTab('staff')}
@@ -290,7 +236,7 @@ export const Header: React.FC<HeaderProps> = ({
           }`}
         >
           <ShieldCheck className="w-4 h-4" />
-          <span>Equipe & Escala</span>
+          <span>Professores</span>
         </button>}
       </div>
     </header>

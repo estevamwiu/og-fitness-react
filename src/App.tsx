@@ -5,56 +5,34 @@
 
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { 
-  BarChart3, 
-  FileSpreadsheet, 
-  Timer, 
-  ShieldCheck, 
-  Plus, 
-  Users, 
-  Clock, 
-  Download, 
-  Sparkles,
-  Dumbbell
-} from 'lucide-react';
-import { GymSettings, StaffMember, OccupancyCount, TimeRecord, Holiday } from './types';
+import { Plus, Dumbbell } from 'lucide-react';
+import { GymSettings, StaffMember, OccupancyCount } from './types';
 import { storage } from './utils/storage';
 import { formatDateKey } from './utils/timeUtils';
 import { Header } from './components/Header';
 import { LoginView } from './components/LoginView';
 import { ManagerMfaView } from './components/ManagerMfaView';
 import {
-  deleteHoliday,
   endProfessorSession,
-  fetchHolidays,
-  fetchPayrollMigrationStatus,
   fetchProfile,
   fetchStaff,
-  fetchTimeRecords,
   fetchOccupancy,
   saveOccupancyCount,
   importOccupancyCounts,
   type ProfessorSession,
   getSupabase,
-  importLocalPayrollData,
   isSupabaseConfigured,
-  completePayrollMigration,
   linkStaffAccount,
-  saveHoliday,
   saveStaff,
   deleteStaff,
   fetchGymSettings,
   saveGymSettings,
-  registerTimePunch,
-  updateStaffHourlyRate,
   UserProfile,
 } from './utils/supabase';
 
 const NextCountReminderBanner = lazy(() => import('./components/NextCountReminderBanner').then((module) => ({ default: module.NextCountReminderBanner })));
 const SlotTimeline30Min = lazy(() => import('./components/SlotTimeline30Min').then((module) => ({ default: module.SlotTimeline30Min })));
 const OccupancyQuickCounter = lazy(() => import('./components/OccupancyQuickCounter').then((module) => ({ default: module.OccupancyQuickCounter })));
-const TimeClockModal = lazy(() => import('./components/TimeClockModal').then((module) => ({ default: module.TimeClockModal })));
-const TimeClockView = lazy(() => import('./components/TimeClockView').then((module) => ({ default: module.TimeClockView })));
 const ExcelSheetView = lazy(() => import('./components/ExcelSheetView').then((module) => ({ default: module.ExcelSheetView })));
 const OccupancyAnalyticsView = lazy(() => import('./components/OccupancyAnalyticsView').then((module) => ({ default: module.OccupancyAnalyticsView })));
 const StaffManagementView = lazy(() => import('./components/StaffManagementView').then((module) => ({ default: module.StaffManagementView })));
@@ -71,8 +49,6 @@ export default function App() {
   const [isImportingCounts, setIsImportingCounts] = useState(false);
   const [cloudError, setCloudError] = useState<string | null>(null);
   const writeVersion = useRef(0);
-  const [timeRecords, setTimeRecords] = useState<TimeRecord[]>([]);
-  const [holidays, setHolidays] = useState<Holiday[]>([]);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [mfaUserId, setMfaUserId] = useState<string | null>(null);
@@ -94,15 +70,12 @@ export default function App() {
   const [isDataLoading, setIsDataLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [dataError, setDataError] = useState<string | null>(null);
-  const [hasLocalPayrollData, setHasLocalPayrollData] = useState(() => storage.hasLocalPayrollData());
-  const [isMigrationComplete, setIsMigrationComplete] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>(() =>
     localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark'
   );
 
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [isQuickCountOpen, setIsQuickCountOpen] = useState<boolean>(false);
-  const [isTimeClockOpen, setIsTimeClockOpen] = useState<boolean>(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
 
   const [targetSlot, setTargetSlot] = useState<string | undefined>(undefined);
@@ -127,18 +100,10 @@ export default function App() {
       }
     });
 
-    Promise.all([
-      supabase.auth.getSession(),
-      fetchPayrollMigrationStatus().catch(() => false)
-    ])
-      .then(([{ data, error }, isMigrated]) => {
+    supabase.auth.getSession()
+      .then(({ data, error }) => {
         if (error) throw error;
-        if (isMigrated) {
-          storage.clearLocalPayrollData();
-          setHasLocalPayrollData(false);
-        }
         if (active) {
-          setIsMigrationComplete(isMigrated);
           setSession(data.session);
         }
       })
@@ -161,8 +126,6 @@ export default function App() {
       setMfaUserId(null);
       setProfile(null);
       setStaffList([]);
-      setTimeRecords([]);
-      setHolidays([]);
       setIsDataLoading(false);
       setDataError(null);
       return;
@@ -196,8 +159,6 @@ export default function App() {
             if (data.currentLevel !== 'aal2') {
               setProfile(null);
               setStaffList([]);
-              setTimeRecords([]);
-              setHolidays([]);
               setMfaUserId(session.user.id);
               setIsDataLoading(false);
               return;
@@ -218,18 +179,14 @@ export default function App() {
 
       if (active) setMfaUserId(null);
       try {
-        const [staff, records, customHolidays, gymSettings] = await Promise.all([
+        const [staff, gymSettings] = await Promise.all([
           fetchStaff(isManager, staffToken).catch(() => isManager ? [] : professorUser ? [professorUser] : []),
-          fetchTimeRecords(staffToken).catch(() => []),
-          isManager ? fetchHolidays().catch(() => []) : Promise.resolve([]),
           fetchGymSettings(staffToken).catch(() => null),
         ]);
 
         if (active) {
           setProfile(activeProfile);
           setStaffList(staff);
-          setTimeRecords(records);
-          setHolidays(customHolidays);
           if (gymSettings) setSettings(gymSettings);
           if (!isManager) {
             setActiveTab('dashboard');
@@ -240,7 +197,6 @@ export default function App() {
           // Fallback to local storage
           setProfile(activeProfile);
           setStaffList(professorUser ? [professorUser] : []);
-          setTimeRecords([]);
           if (!isManager) setActiveTab('dashboard');
         }
       } finally {
@@ -286,15 +242,6 @@ export default function App() {
     storage.saveStaff(updated);
   };
 
-  const handleUpdateStaffHourlyRate = async (staffId: string, newRate: number) => {
-    await updateStaffHourlyRate(staffId, newRate);
-    setStaffList((prev) =>
-      prev.map((s) => (s.id === staffId ? { ...s, hourlyRate: newRate } : s))
-    );
-    const updatedLocal = storage.getStaff().map((s) => (s.id === staffId ? { ...s, hourlyRate: newRate } : s));
-    storage.saveStaff(updatedLocal);
-  };
-
   const handleLinkStaffAccount = async (staff: StaffMember) => {
     if (!staff.email) throw new Error('Cadastre o e-mail do colaborador antes de vincular a conta.');
     await linkStaffAccount(staff.email, staff.id);
@@ -314,10 +261,9 @@ export default function App() {
       running = true;
       const version = writeVersion.current;
       try {
-        const [counts, records] = await Promise.all([fetchOccupancy(staffToken), fetchTimeRecords(staffToken)]);
+        const counts = await fetchOccupancy(staffToken);
         if (active && version === writeVersion.current) {
           setOccupancyCounts(counts);
-          setTimeRecords(records);
           setCloudError(null);
         }
       } catch (reason) {
@@ -360,54 +306,6 @@ export default function App() {
     } finally {
       setIsImportingCounts(false);
     }
-  };
-
-  const handleSaveTimeRecord = async (
-    record: Pick<TimeRecord, 'staffId' | 'type' | 'location' | 'notes'>,
-  ): Promise<TimeRecord> => {
-    const saved = await registerTimePunch(record.staffId, record.type, record.location, record.notes, staffToken);
-    writeVersion.current++;
-    setTimeRecords((records) => [saved, ...records.filter((item) => item.id !== saved.id)]);
-    return saved;
-  };
-
-  const handleSaveHoliday = async (holiday: Holiday) => {
-    try {
-      await saveHoliday(holiday);
-      setHolidays(await fetchHolidays());
-    } catch {
-      setHolidays((prev) => [...prev.filter((h) => h.date !== holiday.date), holiday]);
-    }
-  };
-
-  const handleDeleteHoliday = async (date: string) => {
-    try {
-      await deleteHoliday(date);
-      setHolidays(await fetchHolidays());
-    } catch {
-      setHolidays((prev) => prev.filter((h) => h.date !== date));
-    }
-  };
-
-  const handleImportLocalData = async () => {
-    const localData = storage.getLocalPayrollData();
-    if (!localData) throw new Error('Não há dados locais de equipe ou ponto para importar.');
-    await importLocalPayrollData(localData.staff, localData.records);
-    storage.clearLocalPayrollData();
-    setHasLocalPayrollData(false);
-    const [staff, records] = await Promise.all([fetchStaff(true), fetchTimeRecords()]);
-    setStaffList(staff);
-    setTimeRecords(records);
-  };
-
-  const handleCompleteMigration = async () => {
-    if (hasLocalPayrollData) {
-      throw new Error('Importe os dados locais deste navegador antes de finalizar a migração.');
-    }
-    await completePayrollMigration();
-    storage.clearLocalPayrollData();
-    setHasLocalPayrollData(false);
-    setIsMigrationComplete(true);
   };
 
   const handleOpenSlotToCount = (slot?: string, date?: string, existing?: OccupancyCount) => {
@@ -511,17 +409,14 @@ export default function App() {
 
   return (
     <div data-theme={theme} className="min-h-screen bg-[#0a0a0a] text-[#e0e0e0] flex flex-col font-sans selection:bg-[#00F201] selection:text-black">
-      {/* Top Header with live clock, active staff & occupancy gauge */}
+      {/* Header with current occupancy and count reminder */}
       <Header
         settings={settings}
-        staffList={staffList}
         todayCounts={todayCounts}
-        timeRecords={timeRecords}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         theme={theme}
         onToggleTheme={handleToggleTheme}
-        onOpenTimeClock={() => setIsTimeClockOpen(true)}
         onOpenQuickCount={() => handleOpenSlotToCount()}
         onOpenSettings={() => setIsSettingsOpen(true)}
         isManager={isManager}
@@ -581,36 +476,13 @@ export default function App() {
           />
         )}
 
-        {/* Tab 3: Time Clock & Timesheet (Ponto Eletrônico & Fechamento Mensal dos 2 Gestores) */}
-        {activeTab === 'timeclock' && (
-          <TimeClockView
-            staffList={staffList}
-            timeRecords={timeRecords}
-            settings={settings}
-            onOpenTimeClockModal={() => setIsTimeClockOpen(true)}
-            isManager={isManager}
-            currentStaffId={profile?.staffId || null}
-            holidays={holidays}
-            canImportLocalData={isManager && hasLocalPayrollData && !isMigrationComplete}
-            hasLocalData={hasLocalPayrollData}
-            isMigrationComplete={isMigrationComplete}
-            onSaveHoliday={handleSaveHoliday}
-            onDeleteHoliday={handleDeleteHoliday}
-            onImportLocalData={handleImportLocalData}
-            onCompleteMigration={handleCompleteMigration}
-            onUpdateStaffHourlyRate={handleUpdateStaffHourlyRate}
-          />
-        )}
-
-        {/* Tab 4: Staff & Shift Schedule */}
+        {/* Manager tools for professor access */}
         {activeTab === 'staff' && isManager && (
           <StaffManagementView
             staffList={staffList}
             onSaveStaff={handleSaveStaff}
             onDeleteStaff={handleDeleteStaff}
             onLinkAccount={handleLinkStaffAccount}
-            timeRecords={timeRecords}
-            settings={settings}
           />
         )}
         </Suspense>
@@ -632,7 +504,7 @@ export default function App() {
 
           <div className="flex items-center gap-3">
             <span className="text-[11px] text-[#555] uppercase tracking-widest">
-              OG FITNESS • Fechamento Mensal de Horistas & Ponto Eletrônico
+              OG FITNESS • Contagem de alunos por horário
             </span>
           </div>
         </div>
@@ -667,21 +539,6 @@ export default function App() {
             initialSlot={targetSlot}
             initialDate={targetDate}
             existingRecord={editingRecord}
-          />
-        </Suspense>
-      )}
-
-      {isTimeClockOpen && (
-        <Suspense fallback={null}>
-          <TimeClockModal
-            isOpen={isTimeClockOpen}
-            onClose={() => setIsTimeClockOpen(false)}
-            staffList={staffList}
-            todayRecords={timeRecords}
-            onSaveRecord={handleSaveTimeRecord}
-            settings={settings}
-            isManager={isManager}
-            currentStaffId={profile?.staffId || null}
           />
         </Suspense>
       )}
