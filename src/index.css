@@ -90,6 +90,31 @@
   color: #15803d !important;
 }
 
+.staff-form-modal label {
+  font-weight: 600;
+}
+
+.staff-form-modal input {
+  color: #e2e8f0;
+}
+
+:root[data-theme="light"] .staff-form-modal {
+  color: #1e293b !important;
+}
+
+:root[data-theme="light"] .staff-form-modal input {
+  color: #1e293b !important;
+}
+
+:root[data-theme="light"] .staff-form-modal input::placeholder {
+  color: #64748b;
+  opacity: 1;
+}
+
+:root[data-theme="light"] .staff-form-modal [class*="text-[#999]"] {
+  color: #475569 !important;
+}
+
 :root[data-theme="light"] .occupancy-matrix tbody td {
   color: #000 !important;
 }
