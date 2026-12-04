@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { 
   Clock, 
   Users, 
-  Bell, 
   Settings as SettingsIcon, 
   FileSpreadsheet, 
   BarChart3,
@@ -13,7 +12,7 @@ import {
   LogOut
 } from 'lucide-react';
 import { GymSettings, OccupancyCount } from '../types';
-import { getNext30MinSlot, formatSecondsToCountdown } from '../utils/timeUtils';
+import { getNext30MinSlot } from '../utils/timeUtils';
 import { soundEffects } from '../utils/audioAlert';
 
 interface HeaderProps {
@@ -44,7 +43,6 @@ export const Header: React.FC<HeaderProps> = ({
   onSignOut,
 }) => {
   const [currentTime, setCurrentTime] = useState(new Date());
-  const [countdown, setCountdown] = useState({ slot: '00:00', secondsRemaining: 1800 });
 
   // Update clock every second
   useEffect(() => {
@@ -52,7 +50,6 @@ export const Header: React.FC<HeaderProps> = ({
       const now = new Date();
       setCurrentTime(now);
       const next = getNext30MinSlot(now);
-      setCountdown({ slot: next.slot, secondsRemaining: next.secondsRemaining });
 
       // Audio notification if within 1 minute of next 30-min slot and sound is enabled
       if (settings.soundAlertEnabled && next.secondsRemaining === 60) {
@@ -78,36 +75,18 @@ export const Header: React.FC<HeaderProps> = ({
     return 'bg-[#E2E8F0]/10 text-[#E2E8F0] border-[#E2E8F0]/30';
   };
 
-  const isUrgentCount = countdown.secondsRemaining <= 300; // Under 5 mins
-
   return (
     <header className="sticky top-0 z-30 border-b border-[#2a2a2a] bg-[#0d0d0d]/95 backdrop-blur-md">
       {/* Top Meta Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-[#2a2a2a] text-xs text-[#777]">
-        <div className="order-1 flex items-center gap-2 font-medium sm:order-none sm:justify-self-start">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 grid grid-cols-1 sm:grid-cols-[1fr_auto] items-center gap-2 border-b border-[#2a2a2a] text-xs text-[#777]">
+        <div className="order-1 flex min-w-0 items-center gap-2 font-medium sm:order-none sm:justify-self-start">
           <span className="inline-block w-2 h-2 rounded-full bg-[#E2E8F0] animate-pulse"></span>
-          <span className="text-[#e0e0e0] font-semibold">{settings.condoName}</span>
+          <span className="truncate text-[#e0e0e0] font-semibold">{settings.condoName}</span>
           <span className="hidden md:inline text-[#444]">|</span>
           <span className="hidden md:inline text-[#777]">{settings.unitAddress}</span>
         </div>
 
-        {/* Next 30-min count countdown pill, centered in the header */}
-        <button
-          type="button"
-          onClick={onOpenQuickCount}
-          className={`order-2 sm:order-none justify-self-center flex items-center gap-1.5 px-3 py-1 rounded-lg border transition-colors ${
-            isUrgentCount
-              ? 'bg-[#00F201]/10 border-[#00F201]/50 text-[#00F201] animate-pulse'
-              : 'bg-[#141414] border-[#2a2a2a] text-[#aaa] hover:border-[#333]'
-          }`}
-          title="Clique para registrar contagem agora"
-        >
-          <Bell className={`w-3.5 h-3.5 ${isUrgentCount ? 'text-[#00F201]' : 'text-[#777]'}`} />
-          <span className="text-[10px] sm:text-[11px] uppercase tracking-wider">Próx. Contagem ({countdown.slot}):</span>
-          <span className="font-mono font-bold text-xs">{formatSecondsToCountdown(countdown.secondsRemaining)}</span>
-        </button>
-
-        <div className="order-3 flex items-center justify-self-center sm:order-none sm:justify-self-end gap-3 sm:gap-6">
+        <div className="order-3 flex w-full items-center justify-between gap-3 sm:order-none sm:w-auto sm:justify-self-end sm:justify-start sm:gap-6">
           {/* Real-time Clock */}
           <div className="flex items-center gap-1.5 bg-[#141414] px-3 py-1 rounded-lg border border-[#2a2a2a] font-mono text-[#e0e0e0]">
             <Clock className="w-3.5 h-3.5 text-[#00F201]" />
@@ -116,6 +95,7 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
           </div>
 
+          <div className="flex items-center gap-3 sm:gap-6">
           <button
             onClick={onToggleTheme}
             className="p-1.5 text-[#777] hover:text-[#e0e0e0] hover:bg-[#1a1a1a] rounded-lg border border-transparent hover:border-[#2a2a2a] transition-colors"
@@ -144,6 +124,7 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <LogOut className="w-4 h-4" />
           </button>
+          </div>
         </div>
       </div>
 
