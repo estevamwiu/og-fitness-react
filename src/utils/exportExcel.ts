@@ -1,4 +1,4 @@
-import { OccupancyCount, GymSettings } from '../types';
+import { OccupancyCount, GymSettings, TimeRecord, StaffMember } from '../types';
 import { formatDateBR, generateTimeSlots } from './timeUtils';
 
 // Helper to trigger download of CSV / text file with UTF-8 BOM for Excel compatibility
@@ -97,4 +97,31 @@ export function exportOccupancyGridCSV(
 
   const filename = `Contagem_Ocupacao_30min_${new Date().toISOString().slice(0, 10)}.csv`;
   downloadFile(lines.join('\r\n'), filename);
+}
+
+export function exportMonthlyHoursCSV(records: TimeRecord[], staff: StaffMember[], month: string) {
+  const staffRows = staff.map((member) => {
+    const punches = records
+      .filter((record) => record.staffId === member.id && record.date.startsWith(month))
+      .sort((a, b) => a.timestamp - b.timestamp);
+    let totalMilliseconds = 0;
+    let entry: TimeRecord | undefined;
+    for (const punch of punches) {
+      if (punch.type === 'ENTRADA') {
+        entry = punch;
+      } else if (punch.type === 'SAIDA' && entry) {
+        totalMilliseconds += Math.max(0, punch.timestamp - entry.timestamp);
+        entry = undefined;
+      }
+    }
+    const totalMinutes = Math.floor(totalMilliseconds / 60_000);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    return [member.name, `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`, (totalMinutes / 60).toFixed(2)];
+  });
+  const csv = [
+    ['Professor', 'Total de horas (HH:MM)', 'Horas decimais'],
+    ...staffRows,
+  ].map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  downloadFile(csv, `Horas_Professores_${month}.csv`);
 }

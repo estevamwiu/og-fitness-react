@@ -1,5 +1,5 @@
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
-import type { GymSettings, OccupancyCount, StaffMember } from '../types';
+import type { GymSettings, OccupancyCount, StaffMember, TimeRecord } from '../types';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -131,6 +131,38 @@ export async function saveOccupancyCount(count: OccupancyCount, token?: string):
   });
   throwOnError(error);
   return data;
+}
+
+export async function fetchTimeRecords(token?: string): Promise<TimeRecord[]> {
+  const records: TimeRecord[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await getSupabase().rpc('read_shared_punches', { p_token: token ?? null }).range(from, from + 999);
+    throwOnError(error);
+    const rows = (data || []) as Array<Record<string, unknown>>;
+    records.push(...rows.map((row) => ({
+      id: String(row.id), staffId: String(row.staff_id), staffName: String(row.staff_name),
+      date: String(row.date), time: String(row.time), timestamp: Number(row.timestamp),
+      type: row.type as TimeRecord['type'], location: String(row.location || ''),
+      notes: row.notes ? String(row.notes) : undefined,
+    })));
+    if (rows.length < 1000) return records;
+  }
+}
+
+export async function registerTimePunch(staffId: string, type: TimeRecord['type'], token?: string): Promise<void> {
+  const { error } = await getSupabase().rpc('register_shared_punch', {
+    p_staff_id: staffId, p_type: type, p_location: 'Academia', p_notes: null, p_token: token ?? null,
+  });
+  throwOnError(error);
+}
+
+export async function editTimePunch(recordId: string, timestamp: number, token?: string): Promise<void> {
+  const { error } = await getSupabase().rpc('update_shared_punch', {
+    p_record_id: recordId,
+    p_timestamp: new Date(timestamp).toISOString(),
+    p_token: token ?? null,
+  });
+  throwOnError(error);
 }
 
 export async function importOccupancyCounts(counts: OccupancyCount[]): Promise<void> {

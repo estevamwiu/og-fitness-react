@@ -6,7 +6,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { Plus, Dumbbell } from 'lucide-react';
-import { GymSettings, StaffMember, OccupancyCount } from './types';
+import { GymSettings, StaffMember, OccupancyCount, TimeRecord } from './types';
 import { storage } from './utils/storage';
 import { formatDateKey } from './utils/timeUtils';
 import { Header } from './components/Header';
@@ -27,6 +27,9 @@ import {
   deleteStaff,
   fetchGymSettings,
   saveGymSettings,
+  fetchTimeRecords,
+  registerTimePunch,
+  editTimePunch,
   UserProfile,
 } from './utils/supabase';
 
@@ -36,6 +39,7 @@ const OccupancyQuickCounter = lazy(() => import('./components/OccupancyQuickCoun
 const ExcelSheetView = lazy(() => import('./components/ExcelSheetView').then((module) => ({ default: module.ExcelSheetView })));
 const OccupancyAnalyticsView = lazy(() => import('./components/OccupancyAnalyticsView').then((module) => ({ default: module.OccupancyAnalyticsView })));
 const StaffManagementView = lazy(() => import('./components/StaffManagementView').then((module) => ({ default: module.StaffManagementView })));
+const TimeClockView = lazy(() => import('./components/TimeClockView').then((module) => ({ default: module.TimeClockView })));
 const SettingsModal = lazy(() => import('./components/SettingsModal').then((module) => ({ default: module.SettingsModal })));
 
 const THEME_STORAGE_KEY = 'condogym_theme_v1';
@@ -45,6 +49,7 @@ export default function App() {
   const [settings, setSettings] = useState<GymSettings>(() => storage.getSettings());
   const [staffList, setStaffList] = useState<StaffMember[]>([]);
   const [occupancyCounts, setOccupancyCounts] = useState<OccupancyCount[]>([]);
+  const [timeRecords, setTimeRecords] = useState<TimeRecord[]>([]);
   const [localCounts, setLocalCounts] = useState(() => storage.getOccupancy());
   const [isImportingCounts, setIsImportingCounts] = useState(false);
   const [cloudError, setCloudError] = useState<string | null>(null);
@@ -291,6 +296,16 @@ export default function App() {
     ]);
   };
 
+  const refreshTimeRecords = async () => setTimeRecords(await fetchTimeRecords(staffToken));
+  const handleTimePunch = async (staffId: string, type: TimeRecord['type']) => {
+    await registerTimePunch(staffId, type, staffToken);
+    await refreshTimeRecords();
+  };
+  const handleEditTimePunch = async (recordId: string, timestamp: number) => {
+    await editTimePunch(recordId, timestamp, staffToken);
+    await refreshTimeRecords();
+  };
+
   const handleImportCounts = async () => {
     setIsImportingCounts(true);
     try {
@@ -485,6 +500,17 @@ export default function App() {
             onLinkAccount={handleLinkStaffAccount}
           />
         )}
+        {activeTab === 'timeclock' && (
+          <TimeClockView
+            isManager={isManager}
+            currentStaffId={profile?.staffId || professorUser?.id || ''}
+            staffList={staffList}
+            records={timeRecords}
+            onRefresh={refreshTimeRecords}
+            onPunch={handleTimePunch}
+            onEdit={handleEditTimePunch}
+          />
+        )}
         </Suspense>
       </main>
 
@@ -512,7 +538,7 @@ export default function App() {
 
       {/* Mobile Floating Action Button for Quick Count */}
       {isManager && (
-        <div className="fixed bottom-6 right-6 z-40 sm:hidden flex flex-col gap-2">
+        <div className="fixed bottom-6 left-6 z-40 sm:hidden flex flex-col gap-2">
           <button
             onClick={() => handleOpenSlotToCount()}
             className="w-14 h-14 rounded-2xl bg-[#00F201] hover:bg-[#00cc01] text-black flex items-center justify-center shadow-2xl border border-[#00F201]/40 font-bold active:scale-95 transition-all"

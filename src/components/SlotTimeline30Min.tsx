@@ -162,7 +162,7 @@ export const SlotTimeline30Min: React.FC<SlotTimeline30MinProps> = ({
             <div
               key={slot}
               onClick={() => onSelectSlotToCount(slot, record)}
-              className={`group relative p-3.5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between min-h-[125px] ${
+              className={`group relative p-3 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between min-h-[125px] ${
                 isCurrentSlot
                   ? 'ring-1 ring-[#00F201] border-[#00F201] bg-[#1a1a1a] shadow-lg shadow-[#00F201]/10'
                   : isFilled
@@ -203,14 +203,14 @@ export const SlotTimeline30Min: React.FC<SlotTimeline30MinProps> = ({
                 {isFilled ? (
                   <div>
                     <div className="flex items-baseline gap-1.5">
-                      <span className="font-mono text-2xl sm:text-3xl font-extrabold text-white leading-none">
+                      <span className="font-mono text-3xl sm:text-4xl font-extrabold text-white leading-none">
                         {count}
                       </span>
                       <span className="text-xs text-[#777] font-medium">alunos</span>
                     </div>
 
                     {/* Mini progress bar */}
-                    <div className="h-1.5 w-full bg-[#222] rounded-full mt-2 overflow-hidden">
+                    <div className="h-2 w-full bg-[#222] rounded-full mt-2.5 overflow-hidden">
                       <div
                         className={`h-full ${
                           isOverCap ? 'bg-[#ff4444]' : isWarnCap ? 'bg-[#ffb700]' : 'bg-[#E2E8F0]'
@@ -219,16 +219,6 @@ export const SlotTimeline30Min: React.FC<SlotTimeline30MinProps> = ({
                       />
                     </div>
 
-                    {/* Breakdown mini tags */}
-                    {record.breakdown && (
-                      <div className="flex gap-1 text-[10px] text-[#777] font-mono mt-1.5 truncate">
-                        <span title="Musculação">M:{record.breakdown.musculacao}</span>
-                        <span>•</span>
-                        <span title="Cardio">C:{record.breakdown.cardio}</span>
-                        <span>•</span>
-                        <span title="Funcional">F:{record.breakdown.funcional}</span>
-                      </div>
-                    )}
                   </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center py-2 text-[#555] group-hover:text-[#00F201] transition-colors">

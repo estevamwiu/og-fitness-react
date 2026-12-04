@@ -34,6 +34,18 @@ export interface OccupancyCount {
   status: 'normal' | 'alerta' | 'lotado';
 }
 
+export interface TimeRecord {
+  id: string;
+  staffId: string;
+  staffName: string;
+  date: string;
+  time: string;
+  timestamp: number;
+  type: 'ENTRADA' | 'SAIDA';
+  location: string;
+  notes?: string;
+}
+
 export interface GymSettings {
   gymName: string;
   condoName: string;

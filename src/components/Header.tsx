@@ -7,6 +7,7 @@ import {
   FileSpreadsheet, 
   BarChart3,
   ShieldCheck,
+  ClipboardList,
   Sun,
   Moon,
   LogOut
@@ -82,36 +83,37 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-30 border-b border-[#2a2a2a] bg-[#0d0d0d]/95 backdrop-blur-md">
       {/* Top Meta Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-[#2a2a2a] text-xs text-[#777]">
-        <div className="flex items-center gap-2 font-medium">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-[#2a2a2a] text-xs text-[#777]">
+        <div className="order-1 flex items-center gap-2 font-medium sm:order-none sm:justify-self-start">
           <span className="inline-block w-2 h-2 rounded-full bg-[#E2E8F0] animate-pulse"></span>
           <span className="text-[#e0e0e0] font-semibold">{settings.condoName}</span>
           <span className="hidden md:inline text-[#444]">|</span>
           <span className="hidden md:inline text-[#777]">{settings.unitAddress}</span>
         </div>
 
-        <div className="flex items-center gap-3 sm:gap-6 ml-auto">
+        {/* Next 30-min count countdown pill, centered in the header */}
+        <button
+          type="button"
+          onClick={onOpenQuickCount}
+          className={`order-2 sm:order-none justify-self-center flex items-center gap-1.5 px-3 py-1 rounded-lg border transition-colors ${
+            isUrgentCount
+              ? 'bg-[#00F201]/10 border-[#00F201]/50 text-[#00F201] animate-pulse'
+              : 'bg-[#141414] border-[#2a2a2a] text-[#aaa] hover:border-[#333]'
+          }`}
+          title="Clique para registrar contagem agora"
+        >
+          <Bell className={`w-3.5 h-3.5 ${isUrgentCount ? 'text-[#00F201]' : 'text-[#777]'}`} />
+          <span className="text-[10px] sm:text-[11px] uppercase tracking-wider">Próx. Contagem ({countdown.slot}):</span>
+          <span className="font-mono font-bold text-xs">{formatSecondsToCountdown(countdown.secondsRemaining)}</span>
+        </button>
+
+        <div className="order-3 flex items-center justify-self-center sm:order-none sm:justify-self-end gap-3 sm:gap-6">
           {/* Real-time Clock */}
           <div className="flex items-center gap-1.5 bg-[#141414] px-3 py-1 rounded-lg border border-[#2a2a2a] font-mono text-[#e0e0e0]">
             <Clock className="w-3.5 h-3.5 text-[#00F201]" />
             <span className="font-medium text-xs sm:text-sm">
               {currentTime.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
             </span>
-          </div>
-
-          {/* Next 30-min count countdown pill */}
-          <div 
-            onClick={onOpenQuickCount}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-lg border cursor-pointer transition-colors ${
-              isUrgentCount 
-                ? 'bg-[#00F201]/10 border-[#00F201]/50 text-[#00F201] animate-pulse'
-                : 'bg-[#141414] border-[#2a2a2a] text-[#aaa] hover:border-[#333]'
-            }`}
-            title="Clique para registrar contagem agora"
-          >
-            <Bell className={`w-3.5 h-3.5 ${isUrgentCount ? 'text-[#00F201]' : 'text-[#777]'}`} />
-            <span className="hidden md:inline text-[11px] uppercase tracking-wider">Próx. Contagem ({countdown.slot}):</span>
-            <span className="font-mono font-bold text-xs">{formatSecondsToCountdown(countdown.secondsRemaining)}</span>
           </div>
 
           <button
@@ -162,7 +164,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Live Status Indicators (Occupancy + Active Staff) */}
-        <div className="flex items-center gap-2 sm:gap-4">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-4">
           {/* Current Occupancy Badge */}
           <div 
             onClick={onOpenQuickCount}
@@ -189,7 +191,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Primary Quick Action: Registrar Alunos */}
           <button
             onClick={onOpenQuickCount}
-            className="hidden sm:flex items-center gap-2 bg-[#00F201] hover:bg-[#00cc01] text-black font-bold px-4 py-2.5 rounded-xl text-xs transition-colors shadow-lg shadow-[#00F201]/10 active:scale-95"
+            className="order-first basis-full sm:order-last sm:basis-auto flex items-center justify-center gap-2 bg-[#00F201] hover:bg-[#00cc01] text-black font-bold px-3 sm:px-4 py-2.5 rounded-xl text-xs transition-colors shadow-lg shadow-[#00F201]/10 active:scale-95"
             id="btn-quick-count-header"
           >
             <span className="text-base leading-none">+</span>
@@ -238,6 +240,18 @@ export const Header: React.FC<HeaderProps> = ({
           <ShieldCheck className="w-4 h-4" />
           <span>Professores</span>
         </button>}
+
+        <button
+          onClick={() => setActiveTab('timeclock')}
+          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
+            activeTab === 'timeclock'
+              ? 'bg-[#1a1a1a] text-[#00F201] border border-[#00F201]/40 font-semibold'
+              : 'text-[#777] hover:text-[#e0e0e0] hover:bg-[#141414]'
+          }`}
+        >
+          <ClipboardList className="w-4 h-4" />
+          <span>{isManager ? 'Ponto e horas' : 'Meu ponto'}</span>
+        </button>
       </div>
     </header>
   );
