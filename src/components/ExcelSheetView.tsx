@@ -235,14 +235,14 @@ export const ExcelSheetView: React.FC<ExcelSheetViewProps> = ({
           </div>
         </div>
       ) : (
-        <section className="overflow-hidden rounded-2xl border border-[#2a2a2a] bg-[#111] shadow-xl">
-          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#292929] bg-gradient-to-r from-[#191919] to-[#111] px-4 py-4 sm:px-5">
-            <div><h3 className="font-semibold text-white">Histórico de contagens</h3><p className="mt-1 text-xs text-[#888]">Registros em ordem cronológica, com responsável e ocupação.</p></div>
-            <span className="rounded-full border border-[#333] bg-[#0b0b0b] px-3 py-1 text-xs text-[#aaa]">{counts.length} registros</span>
+        <section className="occupancy-detailed-log overflow-hidden rounded-2xl border border-[#2a2a2a] bg-[#141414] shadow-xl">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2a2a2a] bg-[#1a1a1a] px-4 py-4 sm:px-5">
+            <div><h3 className="font-semibold text-white">Histórico de contagens</h3><p className="mt-1 text-xs text-[#777]">Registros em ordem cronológica, com responsável e ocupação.</p></div>
+            <span className="rounded-full border border-[#333] bg-[#0d0d0d] px-3 py-1 text-xs text-[#aaa]">{counts.length} registros</span>
           </header>
           <div className="max-h-[650px] overflow-auto">
             <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="sticky top-0 z-10 bg-[#0b0b0b] text-[10px] uppercase tracking-wider text-[#888]"><tr>
+              <thead className="sticky top-0 z-10 bg-[#0d0d0d] text-[10px] uppercase tracking-wider text-[#777]"><tr>
                 <th className="px-4 py-3 font-semibold">Data e horário</th><th className="px-4 py-3 font-semibold">Alunos</th><th className="px-4 py-3 font-semibold">Ocupação</th><th className="px-4 py-3 font-semibold">Responsável</th><th className="px-4 py-3 font-semibold">Observação</th><th className="px-4 py-3 font-semibold">Status</th>{onOpenCountModal && <th className="px-4 py-3" />}
               </tr></thead>
               <tbody className="divide-y divide-[#242424]">
@@ -250,10 +250,10 @@ export const ExcelSheetView: React.FC<ExcelSheetViewProps> = ({
                   const percent = Math.round((rec.count / (rec.maxCapacity || settings.maxCapacity)) * 100);
                   return <tr key={rec.id} className="transition-colors hover:bg-[#181818]">
                     <td className="whitespace-nowrap px-4 py-3"><div className="font-medium text-white">{formatDateBR(rec.date)}</div><div className="mt-0.5 font-mono text-xs text-[#00F201]">{rec.timeSlot}</div></td>
-                    <td className="px-4 py-3"><span className="inline-flex min-w-11 justify-center rounded-lg bg-[#202020] px-2.5 py-1 font-mono text-lg font-bold text-white">{rec.count}</span></td>
-                    <td className="px-4 py-3"><div className="flex items-center gap-2"><div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#292929]"><div className={`h-full ${percent >= 100 ? 'bg-red-500' : percent >= 80 ? 'bg-amber-400' : 'bg-[#00F201]'}`} style={{ width: `${Math.min(100, percent)}%` }} /></div><span className="text-xs text-[#aaa]">{percent}%</span></div></td>
-                    <td className="px-4 py-3 text-[#ddd]">{rec.loggedByStaffName || '—'}</td><td className="max-w-48 truncate px-4 py-3 text-xs text-[#999]" title={rec.notes}>{rec.notes || '—'}</td>
-                    <td className="px-4 py-3"><span className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${rec.status === 'lotado' ? 'border-red-500/30 bg-red-500/10 text-red-300' : rec.status === 'alerta' ? 'border-amber-400/30 bg-amber-400/10 text-amber-300' : 'border-[#3a3a3a] bg-[#202020] text-[#bbb]'}`}>{rec.status === 'lotado' ? 'Lotado' : rec.status === 'alerta' ? 'Atenção' : 'Normal'}</span></td>
+                    <td className="px-4 py-3"><span className="inline-flex min-w-11 justify-center rounded-lg bg-[#1a1a1a] px-2.5 py-1 font-mono text-lg font-bold text-white">{rec.count}</span></td>
+                    <td className="px-4 py-3"><div className="flex items-center gap-2"><div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#222]"><div className={`h-full ${percent >= 100 ? 'bg-red-500' : percent >= 80 ? 'bg-amber-400' : 'bg-[#00F201]'}`} style={{ width: `${Math.min(100, percent)}%` }} /></div><span className="text-xs text-[#aaa]">{percent}%</span></div></td>
+                    <td className="px-4 py-3 text-[#e0e0e0]">{rec.loggedByStaffName || '—'}</td><td className="max-w-48 truncate px-4 py-3 text-xs text-[#777]" title={rec.notes}>{rec.notes || '—'}</td>
+                    <td className="px-4 py-3"><span className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${rec.status === 'lotado' ? 'border-red-500/30 bg-red-500/10 text-red-300' : rec.status === 'alerta' ? 'border-amber-400/30 bg-amber-400/10 text-amber-300' : 'border-[#333] bg-[#1a1a1a] text-[#777]'}`}>{rec.status === 'lotado' ? 'Lotado' : rec.status === 'alerta' ? 'Atenção' : 'Normal'}</span></td>
                     {onOpenCountModal && <td className="px-4 py-3"><button onClick={() => onOpenCountModal(rec.timeSlot, rec.date, rec)} className="rounded-lg border border-[#333] px-2.5 py-1.5 text-xs font-semibold text-[#00F201] hover:bg-[#00F201]/10">Editar</button></td>}
                   </tr>;
                 })}

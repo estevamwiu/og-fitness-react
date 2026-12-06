@@ -122,6 +122,18 @@
 :root[data-theme="light"] .recharts-cartesian-grid line {
   stroke: #cbd5e1 !important;
 }
+
+:root[data-theme="light"] .occupancy-detailed-log tbody tr {
+  border-color: #e2e8f0 !important;
+}
+
+:root[data-theme="light"] .occupancy-detailed-log tbody tr:nth-child(even) {
+  background-color: #f8fafc;
+}
+
+:root[data-theme="light"] .occupancy-detailed-log tbody tr:hover {
+  background-color: #eef2f7 !important;
+}
 .login-logo {
   filter: grayscale(1) contrast(6) invert(1);
   mix-blend-mode: screen;

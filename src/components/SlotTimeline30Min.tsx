@@ -212,9 +212,7 @@ export const SlotTimeline30Min: React.FC<SlotTimeline30MinProps> = ({
                     {/* Mini progress bar */}
                     <div className="h-2 w-full bg-[#222] rounded-full mt-2.5 overflow-hidden">
                       <div
-                        className={`h-full ${
-                          isOverCap ? 'bg-[#ff4444]' : isWarnCap ? 'bg-[#ffb700]' : 'bg-[#E2E8F0]'
-                        }`}
+                        className="h-full bg-[#00F201]"
                         style={{ width: `${occPercent}%` }}
                       />
                     </div>
