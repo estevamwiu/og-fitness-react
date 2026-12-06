@@ -58,7 +58,7 @@ export const SlotTimeline30Min: React.FC<SlotTimeline30MinProps> = ({
     <div className="space-y-4">
       {/* Daily Progress & Summary Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-[#141414] border border-[#2a2a2a] p-4 rounded-2xl">
+        <div className="dashboard-metric bg-[#141414] border border-[#2a2a2a] p-4 rounded-2xl">
           <div className="text-[10px] text-[#777] font-semibold uppercase tracking-widest">Slots Preenchidos</div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="font-mono text-2xl font-bold text-white">
@@ -71,7 +71,7 @@ export const SlotTimeline30Min: React.FC<SlotTimeline30MinProps> = ({
           </div>
         </div>
 
-        <div className="bg-[#141414] border border-[#2a2a2a] p-4 rounded-2xl">
+        <div className="dashboard-metric bg-[#141414] border border-[#2a2a2a] p-4 rounded-2xl">
           <div className="text-[10px] text-[#777] font-semibold uppercase tracking-widest">Média de Alunos</div>
           <div className="flex items-baseline gap-1.5 mt-1">
             <span className="font-mono text-2xl font-bold text-white">{avgStudents}</span>
@@ -80,7 +80,7 @@ export const SlotTimeline30Min: React.FC<SlotTimeline30MinProps> = ({
           <div className="text-[11px] text-[#555] mt-1">Baseado em {completedSlotsCount} medições</div>
         </div>
 
-        <div className="bg-[#141414] border border-[#2a2a2a] p-4 rounded-2xl">
+        <div className="dashboard-metric bg-[#141414] border border-[#2a2a2a] p-4 rounded-2xl">
           <div className="text-[10px] text-[#777] font-semibold uppercase tracking-widest flex items-center gap-1">
             <Flame className="w-3.5 h-3.5 text-[#00F201]" />
             Pico do Dia
@@ -92,7 +92,7 @@ export const SlotTimeline30Min: React.FC<SlotTimeline30MinProps> = ({
           <div className="text-[11px] text-[#555] mt-1">Capacidade: {settings.maxCapacity} alunos</div>
         </div>
 
-        <div className="bg-[#141414] border border-[#2a2a2a] p-4 rounded-2xl flex flex-col justify-between">
+        <div className="dashboard-metric bg-[#141414] border border-[#2a2a2a] p-4 rounded-2xl flex flex-col justify-between">
           <div className="text-[10px] text-[#777] font-semibold uppercase tracking-widest">Status Geral</div>
           <div className="flex items-center gap-2 mt-1">
             <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#E2E8F0] animate-pulse"></span>
@@ -110,7 +110,7 @@ export const SlotTimeline30Min: React.FC<SlotTimeline30MinProps> = ({
           <span className="text-xs text-[#777]">({formatDateBR(currentDate)})</span>
         </div>
 
-        <div className="flex items-center gap-1.5 bg-[#0d0d0d] p-1 rounded-xl border border-[#2a2a2a] text-xs">
+        <div className="flex max-w-full items-center gap-1.5 overflow-x-auto bg-[#0d0d0d] p-1 rounded-xl border border-[#2a2a2a] text-xs">
           <button
             onClick={() => setFilterPeriod('ALL')}
             className={`px-3 py-1 rounded-lg transition-colors ${
@@ -159,10 +159,13 @@ export const SlotTimeline30Min: React.FC<SlotTimeline30MinProps> = ({
           const isWarnCap = count >= settings.warningCapacity;
 
           return (
-            <div
+            <button
+              type="button"
               key={slot}
               onClick={() => onSelectSlotToCount(slot, record)}
-              className={`group relative p-3 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between min-h-[125px] ${
+              aria-label={`${slot}: ${isFilled ? `${count} alunos, registrado por ${record.loggedByStaffName}` : 'contagem pendente'}. Abrir contagem.`}
+              aria-pressed={isFilled}
+              className={`slot-card group relative w-full p-3.5 text-left rounded-2xl border transition-all cursor-pointer flex flex-col justify-between min-h-[136px] focus-visible:ring-2 focus-visible:ring-[#00F201] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a] ${
                 isCurrentSlot
                   ? 'ring-1 ring-[#00F201] border-[#00F201] bg-[#1a1a1a] shadow-lg shadow-[#00F201]/10'
                   : isFilled
@@ -237,7 +240,7 @@ export const SlotTimeline30Min: React.FC<SlotTimeline30MinProps> = ({
                   <span className="text-[#444]">Pendente</span>
                 )}
               </div>
-            </div>
+            </button>
           );
         })}
       </div>

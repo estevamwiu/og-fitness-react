@@ -111,7 +111,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onStaffLoggedIn, theme, on
       >
         {theme === 'dark' ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}
       </button>
-      <div className="w-full max-w-md bg-[#141414] border border-[#2a2a2a] rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl shadow-black/60">
+      <div className="login-panel w-full max-w-md bg-[#141414] border border-[#2a2a2a] rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl shadow-black/60">
         {/* Brand Header */}
         <div className="text-center space-y-2">
           <h1 className="login-logo relative mx-auto aspect-[3/2] w-48 max-w-full overflow-hidden sm:w-52">
@@ -121,7 +121,6 @@ export const LoginView: React.FC<LoginViewProps> = ({ onStaffLoggedIn, theme, on
               className="absolute left-1/2 top-1/2 w-[185%] max-w-none -translate-x-1/2 -translate-y-1/2"
             />
           </h1>
-          <p className="text-xs text-[#777]">Contagem de alunos por horário</p>
         </div>
 
         {/* Login Type Switcher (Professor vs Gestor) */}

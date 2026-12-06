@@ -76,7 +76,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#2a2a2a] bg-[#0d0d0d]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-[#2a2a2a] bg-[#0d0d0d]/95 shadow-[0_8px_24px_rgb(0_0_0_/_8%)] backdrop-blur-md">
       {/* Top Meta Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 grid grid-cols-1 sm:grid-cols-[1fr_auto] items-center gap-2 border-b border-[#2a2a2a] text-xs text-[#777]">
         <div className="order-1 flex min-w-0 items-center gap-2 font-medium sm:order-none sm:justify-self-start">

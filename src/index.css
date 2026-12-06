@@ -1,15 +1,113 @@
 @import "tailwindcss";
 
 @layer base {
+  :root {
+    color-scheme: dark;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
   body {
     background-color: #0a0a0a;
     color: #e0e0e0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-weight: 500;
+    letter-spacing: -0.01em;
   }
 
   :root[data-theme="light"] body {
     background-color: #f8fafc;
     color: #1e293b;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  button {
+    -webkit-tap-highlight-color: transparent;
+    font-family: inherit;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #00f201;
+    outline-offset: 2px;
+  }
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.app-shell {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 500;
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgb(0 242 1 / 4%), transparent 34%),
+    radial-gradient(ellipse at 92% 16%, rgb(0 242 1 / 2.5%), transparent 30%);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: "Outfit", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+button {
+  font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+  font-weight: 600;
+}
+
+button.font-bold,
+button.font-extrabold {
+  font-weight: 700;
+}
+
+label {
+  font-weight: 600;
+}
+
+.font-mono,
+code,
+kbd,
+samp,
+pre {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root[data-theme="light"] .app-shell {
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgb(21 128 61 / 4%), transparent 34%),
+    radial-gradient(ellipse at 92% 16%, rgb(21 128 61 / 2%), transparent 30%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -45,7 +143,9 @@
 }
 
 :root[data-theme="light"] [class*="bg-[#0a0a0a]"],
-:root[data-theme="light"] [class*="bg-[#0d0d0d]"] {
+:root[data-theme="light"] [class*="bg-[#0d0d0d]"],
+:root[data-theme="light"] [class*="bg-[#0b0b0b]"],
+:root[data-theme="light"] [class*="bg-[#111]"] {
   background-color: #f8fafc !important;
 }
 
@@ -54,6 +154,9 @@
 }
 
 :root[data-theme="light"] [class*="bg-[#1a1a1a]"],
+:root[data-theme="light"] [class*="bg-[#161616]"],
+:root[data-theme="light"] [class*="bg-[#181818]"],
+:root[data-theme="light"] [class*="bg-[#202020]"],
 :root[data-theme="light"] [class*="bg-[#222]"],
 :root[data-theme="light"] [class*="bg-[#222222]"],
 :root[data-theme="light"] [class*="bg-[#252525]"] {
@@ -61,6 +164,9 @@
 }
 
 :root[data-theme="light"] [class*="border-[#2a2a2a]"],
+:root[data-theme="light"] [class*="border-[#292929]"],
+:root[data-theme="light"] [class*="border-[#242424]"],
+:root[data-theme="light"] [class*="border-[#3a3a3a]"],
 :root[data-theme="light"] [class*="border-[#333]"],
 :root[data-theme="light"] [class*="border-[#333333]"],
 :root[data-theme="light"] [class*="border-[#222]"],
@@ -77,6 +183,10 @@
 }
 
 :root[data-theme="light"] [class*="text-[#ccc]"],
+:root[data-theme="light"] [class*="text-[#ddd]"],
+:root[data-theme="light"] [class*="text-[#bbb]"],
+:root[data-theme="light"] [class*="text-[#999]"],
+:root[data-theme="light"] [class*="text-[#666]"],
 :root[data-theme="light"] [class*="text-[#aaa]"],
 :root[data-theme="light"] [class*="text-[#888]"],
 :root[data-theme="light"] [class*="text-[#777]"],
@@ -133,6 +243,45 @@
 
 :root[data-theme="light"] .occupancy-detailed-log tbody tr:hover {
   background-color: #eef2f7 !important;
+}
+
+:root[data-theme="light"] [class*="hover:bg-[#181818]"]:hover,
+:root[data-theme="light"] [class*="hover:bg-[#1a1a1a]"]:hover,
+:root[data-theme="light"] [class*="hover:bg-[#202020]"]:hover {
+  background-color: #e2e8f0 !important;
+}
+
+.dashboard-metric {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.dashboard-metric:hover {
+  border-color: rgb(0 242 1 / 28%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+  transform: translateY(-1px);
+}
+
+.login-panel {
+  box-shadow: 0 24px 70px rgb(0 0 0 / 28%), 0 0 0 1px rgb(255 255 255 / 2%);
+}
+
+:root[data-theme="light"] .login-panel {
+  box-shadow: 0 24px 60px rgb(15 23 42 / 10%), 0 0 0 1px rgb(15 23 42 / 3%);
+}
+
+.slot-card {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 10%);
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.slot-card:hover {
+  box-shadow: 0 8px 22px rgb(0 0 0 / 14%);
+  transform: translateY(-2px);
+}
+
+:root[data-theme="light"] .slot-card:hover {
+  background-color: #f1f5f9;
 }
 .login-logo {
   filter: grayscale(1) contrast(6) invert(1);

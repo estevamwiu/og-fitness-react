@@ -423,7 +423,7 @@ export default function App() {
   const isManager = profile?.role === 'manager';
 
   return (
-    <div data-theme={theme} className="min-h-screen bg-[#0a0a0a] text-[#e0e0e0] flex flex-col font-sans selection:bg-[#00F201] selection:text-black">
+    <div data-theme={theme} className="app-shell min-h-screen bg-[#0a0a0a] text-[#e0e0e0] flex flex-col font-sans selection:bg-[#00F201] selection:text-black">
       {/* Header with current occupancy and count reminder */}
       <Header
         settings={settings}

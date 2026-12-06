@@ -1,15 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Bell, 
-  Clock, 
   Users, 
-  ChevronRight, 
-  Sparkles, 
-  AlertCircle, 
-  CheckCircle2 
+  ChevronRight,
 } from 'lucide-react';
 import { OccupancyCount, GymSettings } from '../types';
-import { getNext30MinSlot, getClosest30MinSlot, formatSecondsToCountdown } from '../utils/timeUtils';
+import { getNext30MinSlot, getClosest30MinSlot, generateTimeSlots } from '../utils/timeUtils';
 
 interface NextCountReminderBannerProps {
   todayCounts: OccupancyCount[];
@@ -22,17 +17,17 @@ export const NextCountReminderBanner: React.FC<NextCountReminderBannerProps> = (
   settings,
   onOpenQuickCount,
 }) => {
-  const [countdown, setCountdown] = useState({ slot: '00:00', secondsRemaining: 1800 });
+  const [nextSlot, setNextSlot] = useState('00:00');
   const currentSlot = getClosest30MinSlot();
 
   useEffect(() => {
-    const updateCountdown = () => {
+    const updateNextSlot = () => {
       const next = getNext30MinSlot(new Date());
-      setCountdown({ slot: next.slot, secondsRemaining: next.secondsRemaining });
+      setNextSlot(next.slot);
     };
 
-    updateCountdown();
-    const interval = setInterval(updateCountdown, 1000);
+    updateNextSlot();
+    const interval = setInterval(updateNextSlot, 60_000);
     return () => clearInterval(interval);
   }, []);
 
@@ -42,83 +37,65 @@ export const NextCountReminderBanner: React.FC<NextCountReminderBannerProps> = (
     ? [...todayCounts].sort((a, b) => b.timestamp - a.timestamp)[0] 
     : null;
 
-  const isUrgent = countdown.secondsRemaining <= 300 || !isCurrentSlotLogged;
+  const totalSlots = generateTimeSlots(settings.openingTime, settings.closingTime).length;
+  const completedSlots = new Set(todayCounts.map((count) => count.timeSlot)).size;
+  const completionRate = totalSlots ? Math.min(100, Math.round((completedSlots / totalSlots) * 100)) : 0;
 
   return (
-    <div
-      className={`p-4 sm:p-6 rounded-2xl border transition-all relative overflow-hidden flex flex-wrap items-center justify-between gap-4 ${
+    <section
+      aria-label="Resumo da próxima contagem"
+      className={`relative overflow-hidden rounded-xl border p-3.5 shadow-sm transition-colors sm:p-4 ${
         !isCurrentSlotLogged
-          ? 'bg-[#141414] border-[#00F201]/60 shadow-lg shadow-[#00F201]/10'
-          : 'bg-[#141414] border-[#2a2a2a]'
+          ? 'border-[#00F201]/40 border-l-[#00F201] bg-[#141414] shadow-[#00F201]/5'
+          : 'border-[#2a2a2a] border-l-[#2a2a2a] bg-[#141414]'
       }`}
     >
-      {/* Left side: Status & Timer */}
-      <div className="flex items-center gap-3 sm:gap-4">
-        <div
-          className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border ${
-            !isCurrentSlotLogged
-              ? 'bg-[#00F201]/20 text-[#00F201] border-[#00F201]/40'
-              : 'bg-[#E2E8F0]/10 text-[#E2E8F0] border-[#E2E8F0]/30'
-          }`}
-        >
-          {!isCurrentSlotLogged ? (
-            <Bell className="w-6 h-6 animate-pulse" />
-          ) : (
-            <CheckCircle2 className="w-6 h-6" />
-          )}
-        </div>
-
-        <div>
-          <div className="flex items-center gap-2">
-            <span
-              className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded border ${
-                !isCurrentSlotLogged
-                  ? 'bg-[#00F201]/20 text-[#00F201] border-[#00F201]/40'
-                  : 'bg-[#E2E8F0]/10 text-[#E2E8F0] border-[#E2E8F0]/30'
-              }`}
-            >
-              {!isCurrentSlotLogged ? 'Contagem Pendente' : 'Horário Atual Registrado'}
+      <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex min-w-0 flex-1">
+        <div className="min-w-0 flex-1">
+          {!isCurrentSlotLogged && <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full border border-[#00F201]/40 bg-[#00F201]/20 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-[#00F201]">
+              Contagem pendente
             </span>
-            <span className="text-xs text-[#777] font-mono">Slot {currentSlot}</span>
-          </div>
+            <span className="font-mono text-[11px] text-[#777]">Slot {currentSlot}</span>
+          </div>}
 
-          <h3 className="text-sm sm:text-base font-bold text-white mt-1">
+          <h2 className="mt-1.5 text-sm font-bold leading-snug text-white sm:text-base">
             {!isCurrentSlotLogged
-              ? `Hora de contar os alunos na academia (${currentSlot})`
-              : `Próxima contagem agendada para às ${countdown.slot}`}
-          </h3>
+              ? `Contagem das ${currentSlot} pendente`
+              : `Próxima contagem às ${nextSlot}`}
+          </h2>
 
-          <p className="text-xs text-[#777] mt-0.5">
+          <p className="mt-0.5 text-xs leading-relaxed text-[#777]">
             {latestCount
-              ? `Última medição: ${latestCount.count} alunos às ${latestCount.timeSlot} (Resp: ${latestCount.loggedByStaffName})`
+              ? `Último registro: ${latestCount.count} alunos às ${latestCount.timeSlot} · ${latestCount.loggedByStaffName}`
               : 'Nenhuma contagem registrada hoje ainda.'}
           </p>
-        </div>
-      </div>
 
-      {/* Right side: Countdown & Action */}
-      <div className="flex items-center gap-4 ml-auto sm:ml-0">
-        <div className="text-right hidden sm:block">
-          <div className="text-[10px] text-[#777] uppercase font-semibold tracking-widest">Próximo Slot em</div>
-          <div className="font-mono text-xl font-extrabold text-[#00F201]">
-            {formatSecondsToCountdown(countdown.secondsRemaining)}
+          <div className="mt-2 max-w-md">
+            <div className="mb-1 flex items-center justify-between gap-3 text-[10px] text-[#777]">
+              <span>Progresso das contagens de hoje</span>
+              <span className="shrink-0 font-mono text-[#aaa]">{completedSlots}/{totalSlots} horários · {completionRate}%</span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-[#222]" role="progressbar" aria-valuenow={completionRate} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso das contagens de hoje">
+              <div className="h-full rounded-full bg-[#00F201] transition-[width] duration-500" style={{ width: `${completionRate}%` }} />
+            </div>
           </div>
         </div>
+      </div>
 
+      <div className="flex w-full items-center justify-end lg:w-auto lg:shrink-0">
         <button
           onClick={() => onOpenQuickCount(!isCurrentSlotLogged ? currentSlot : undefined)}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs shadow-md transition-all active:scale-95 ${
-            !isCurrentSlotLogged
-              ? 'bg-[#00F201] hover:bg-[#00cc01] text-black shadow-[#00F201]/20'
-              : 'bg-[#222222] hover:bg-[#2a2a2a] text-[#e0e0e0] border border-[#333333]'
-          }`}
+          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#00F201] px-3 text-[11px] font-bold text-black shadow-sm shadow-[#00F201]/15 transition-all hover:bg-[#00d901] active:scale-[0.98] sm:px-4"
           id="btn-reminder-count"
         >
-          <Users className={`w-4 h-4 ${!isCurrentSlotLogged ? 'text-black' : 'text-[#00F201]'}`} />
-          <span>{!isCurrentSlotLogged ? 'Registrar Slot Agora' : '+ Nova Contagem'}</span>
-          <ChevronRight className="w-4 h-4" />
+          <Users className="size-4 text-black" />
+          <span className="whitespace-nowrap">{!isCurrentSlotLogged ? 'Registrar contagem' : 'Nova contagem'}</span>
+          <ChevronRight className="size-4 text-black/70" />
         </button>
       </div>
-    </div>
+      </div>
+    </section>
   );
 };
