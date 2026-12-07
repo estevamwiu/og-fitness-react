@@ -59,7 +59,7 @@ export const SlotTimeline30Min: React.FC<SlotTimeline30MinProps> = ({
       {/* Daily Progress & Summary Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="dashboard-metric bg-[#141414] border border-[#2a2a2a] p-4 rounded-2xl">
-          <div className="text-[10px] text-[#777] font-semibold uppercase tracking-widest">Slots Preenchidos</div>
+          <div className="text-[10px] text-[#777] font-semibold uppercase tracking-widest">Horários Registrados</div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="font-mono text-2xl font-bold text-white">
               {completedSlotsCount} <span className="text-xs font-normal text-[#555]">/ {totalSlotsCount}</span>

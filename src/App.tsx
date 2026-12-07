@@ -5,7 +5,7 @@
 
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { Plus, Dumbbell, Upload } from 'lucide-react';
+import { Dumbbell, Upload } from 'lucide-react';
 import { GymSettings, StaffMember, OccupancyCount, TimeRecord } from './types';
 import { storage } from './utils/storage';
 import { formatDateKey } from './utils/timeUtils';
@@ -543,38 +543,23 @@ export default function App() {
       </main>
 
       {/* Elegant Dark Footer */}
-      <footer className="border-t border-[#2a2a2a] bg-[#0d0d0d] px-4 sm:px-8 py-4 text-xs text-[#777]">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <footer className="border-t border-[#2a2a2a] bg-[#0d0d0d] px-4 py-3 text-[10px] text-[#777] sm:px-8 sm:py-4 sm:text-xs">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1.5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <div className="flex items-center gap-2">
               <span className={`status-dot ${isSupabaseConfigured ? 'status-dot--online' : ''}`} aria-hidden="true" />
-              <span className="text-[11px] text-[#777] uppercase tracking-widest">
+              <span className="text-[9px] uppercase tracking-wider sm:text-[11px] sm:tracking-widest">
                 {isSupabaseConfigured ? 'Supabase Conectado' : 'Modo Offline'}
               </span>
             </div>
-            <span className="text-[11px] text-[#555] uppercase tracking-wider">{settings.condoName}</span>
+            <span className="text-[9px] uppercase tracking-wide sm:text-[11px] sm:tracking-wider">{settings.condoName}</span>
           </div>
 
-          <span className="text-[11px] text-[#555] uppercase tracking-widest">
+          <span className="text-[9px] uppercase tracking-wider sm:text-[11px] sm:tracking-widest">
             OG FITNESS • Contagem de alunos por horário
           </span>
         </div>
       </footer>
-
-      {/* Mobile Floating Action Button for Quick Count */}
-      {isManager && (
-        <div className="fab-wrap fixed z-40 sm:hidden">
-          <button
-            type="button"
-            onClick={() => handleOpenSlotToCount()}
-            className="fab h-14 pl-4 pr-5 rounded-2xl bg-[#00F201] hover:bg-[#00cc01] text-black flex items-center gap-2 border border-[#00F201]/40 font-bold active:scale-95 transition-all"
-            aria-label="Nova contagem de alunos"
-          >
-            <Plus className="w-6 h-6" aria-hidden="true" />
-            <span className="text-sm">Contagem</span>
-          </button>
-        </div>
-      )}
 
       {/* Modals */}
       {isQuickCountOpen && (

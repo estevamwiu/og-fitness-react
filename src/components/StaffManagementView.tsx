@@ -76,7 +76,7 @@ export const StaffManagementView: React.FC<StaffManagementViewProps> = ({ staffL
 
   return (
     <div className="space-y-5">
-      <section className="rounded-2xl border border-[#2a2a2a] bg-[#141414] p-5 flex flex-wrap items-center justify-between gap-4">
+      <section className="rounded-2xl border border-[#2a2a2a] bg-[#141414] p-5 flex flex-col items-stretch gap-4">
         <div>
           <h2 className="flex items-center gap-2 text-lg font-bold text-white">
             <ShieldCheck className="h-5 w-5 text-[#00F201]" aria-hidden="true" /> Acessos dos professores
@@ -86,7 +86,7 @@ export const StaffManagementView: React.FC<StaffManagementViewProps> = ({ staffL
         <button
           type="button"
           onClick={openAdd}
-          className="flex min-h-11 items-center gap-2 rounded-xl bg-[#00F201] px-4 py-2 text-xs font-bold text-black shadow-md shadow-[#00F201]/20 transition-all hover:bg-[#00cc01] active:scale-95"
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#00F201] px-4 py-2 text-xs font-bold text-black shadow-md shadow-[#00F201]/20 transition-all hover:bg-[#00cc01] active:scale-[0.99]"
         >
           <UserPlus className="h-4 w-4" aria-hidden="true" /> Cadastrar professor
         </button>
@@ -174,8 +174,8 @@ export const StaffManagementView: React.FC<StaffManagementViewProps> = ({ staffL
 
       {isModalOpen && (
         <Modal labelledBy={titleId} onClose={() => setIsModalOpen(false)} className="w-full max-w-lg">
-          <form onSubmit={handleSave} className="staff-form-modal max-h-[90vh] w-full space-y-4 overflow-y-auto rounded-2xl border border-[#333] bg-[#141414] p-5 text-sm text-[#ddd] shadow-2xl">
-            <div className="flex items-center justify-between">
+          <form onSubmit={handleSave} className="staff-form-modal w-full rounded-2xl border border-[#333] bg-[#141414] text-sm text-[#ddd] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#2a2a2a] px-4 py-2.5 sm:px-5">
               <h3 id={titleId} className="text-lg font-bold text-white">{editingStaff ? 'Editar professor' : 'Novo professor'}</h3>
               <button
                 type="button"
@@ -187,12 +187,13 @@ export const StaffManagementView: React.FC<StaffManagementViewProps> = ({ staffL
               </button>
             </div>
 
+            <div className="space-y-3 p-4 sm:space-y-3.5 sm:p-5">
             <div>
               <label htmlFor={field('name')}>Nome completo</label>
               <input id={field('name')} required value={name} onChange={e => setName(e.target.value)} className={MODAL_INPUT} />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
               <div>
                 <label htmlFor={field('user')}>Usuário</label>
                 <input id={field('user')} required autoCapitalize="none" value={username} onChange={e => setUsername(e.target.value.toLowerCase().replace(/\s+/g, ''))} className={MODAL_INPUT} />
@@ -213,7 +214,7 @@ export const StaffManagementView: React.FC<StaffManagementViewProps> = ({ staffL
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
               <div>
                 <label htmlFor={field('email')}>E-mail</label>
                 <input id={field('email')} type="email" value={email} onChange={e => setEmail(e.target.value)} className={MODAL_INPUT} />
@@ -226,7 +227,7 @@ export const StaffManagementView: React.FC<StaffManagementViewProps> = ({ staffL
 
             <div role="group" aria-labelledby={field('color')}>
               <span id={field('color')} className="block text-xs text-[#999]">Cor do perfil</span>
-              <div className="mt-2 flex flex-wrap gap-2.5">
+              <div className="mt-1.5 flex flex-wrap gap-2">
                 {['#00F201', '#E2E8F0', '#ffaa00', '#8B5CF6', '#EC4899', '#06B6D4'].map(c => (
                   <button
                     key={c}
@@ -234,7 +235,7 @@ export const StaffManagementView: React.FC<StaffManagementViewProps> = ({ staffL
                     aria-label={'Selecionar cor ' + c}
                     aria-pressed={color === c}
                     onClick={() => setColor(c)}
-                    className={'size-9 rounded-full transition-transform hover:scale-110 ' + (color === c ? 'ring-2 ring-white ring-offset-2 ring-offset-[#141414]' : '')}
+                    className={'size-8 rounded-full transition-transform hover:scale-110 ' + (color === c ? 'ring-2 ring-white ring-offset-2 ring-offset-[#141414]' : '')}
                     style={{ backgroundColor: c }}
                   />
                 ))}
@@ -243,7 +244,9 @@ export const StaffManagementView: React.FC<StaffManagementViewProps> = ({ staffL
 
             {error && <AlertBanner>{error}</AlertBanner>}
 
-            <div className="flex justify-end gap-2 pt-1">
+            </div>
+
+            <div className="flex justify-end gap-2 border-t border-[#2a2a2a] bg-[#111] px-4 py-2.5 sm:px-5">
               <button type="button" onClick={() => setIsModalOpen(false)} className="min-h-11 rounded-lg px-4 py-2 text-[#aaa] hover:bg-[#1a1a1a] hover:text-white">Cancelar</button>
               <button
                 type="submit"

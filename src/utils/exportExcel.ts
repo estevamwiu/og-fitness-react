@@ -1,5 +1,6 @@
 import { OccupancyCount, GymSettings, TimeRecord, StaffMember } from '../types';
 import { formatDateBR, generateTimeSlots } from './timeUtils';
+import { summarizeWorkedTime } from './timeRecords';
 
 // Helper to trigger download of CSV / text file with UTF-8 BOM for Excel compatibility
 function downloadFile(content: string, filename: string, mimeType: string = 'text/csv;charset=utf-8;') {
@@ -73,7 +74,7 @@ export function exportOccupancyGridCSV(
 
   lines.push('');
   lines.push('"--- DETALHAMENTO DE REGISTROS POR ZONA E RESPONSÁVEL ---"');
-  lines.push('"Data";"Horário (Slot)";"Total Alunos";"Musculação";"Cardio";"Funcional";"Outros";"Capacidade %";"Professor Responsável";"Observação"');
+  lines.push('"Data";"Horário";"Total Alunos";"Musculação";"Cardio";"Funcional";"Outros";"Capacidade %";"Professor Responsável";"Observação"');
 
   // Detailed records list
   filtered
@@ -101,20 +102,10 @@ export function exportOccupancyGridCSV(
 
 export function exportMonthlyHoursCSV(records: TimeRecord[], staff: StaffMember[], month: string) {
   const staffRows = staff.map((member) => {
-    const punches = records
-      .filter((record) => record.staffId === member.id && record.date.startsWith(month))
-      .sort((a, b) => a.timestamp - b.timestamp);
-    let totalMilliseconds = 0;
-    let entry: TimeRecord | undefined;
-    for (const punch of punches) {
-      if (punch.type === 'ENTRADA') {
-        entry = punch;
-      } else if (punch.type === 'SAIDA' && entry) {
-        totalMilliseconds += Math.max(0, punch.timestamp - entry.timestamp);
-        entry = undefined;
-      }
-    }
-    const totalMinutes = Math.floor(totalMilliseconds / 60_000);
+    const { minutes: totalMinutes } = summarizeWorkedTime(
+      records.filter((record) => record.staffId === member.id),
+      month,
+    );
     const hours = Math.floor(totalMinutes / 60);
     const minutes = totalMinutes % 60;
     return [member.name, `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`, (totalMinutes / 60).toFixed(2)];

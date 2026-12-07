@@ -553,20 +553,6 @@
   }
 }
 
-/* Botão flutuante de contagem (mobile) */
-.fab-wrap {
-  right: max(1rem, env(safe-area-inset-right));
-  bottom: max(1rem, env(safe-area-inset-bottom));
-}
-
-.fab {
-  box-shadow: 0 10px 30px rgb(0 242 1 / 22%), 0 4px 12px rgb(0 0 0 / 35%);
-}
-
-:root[data-theme="light"] .fab {
-  box-shadow: 0 10px 26px rgb(21 128 61 / 30%), 0 4px 10px rgb(15 23 42 / 14%);
-}
-
 /* ==========================================================
    Componentes: utilitários que o Tailwind 4 não traz por padrão
    ========================================================== */

@@ -88,51 +88,50 @@ export const OccupancyAnalyticsView: React.FC<OccupancyAnalyticsViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Key Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-[#141414] border border-[#2a2a2a] p-4 rounded-2xl flex items-center gap-3">
-          <div className="p-3 rounded-xl bg-[#00F201]/10 text-[#00F201] border border-[#00F201]/20 shrink-0">
-            <Flame className="w-6 h-6" />
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-2.5">
+        <div className="bg-[#141414] border border-[#2a2a2a] p-3 sm:p-2.5 lg:p-4 rounded-2xl flex items-center gap-2.5 sm:gap-2 lg:gap-3">
+          <div className="p-2 sm:p-1.5 lg:p-3 rounded-xl bg-[#00F201]/10 text-[#00F201] border border-[#00F201]/20 shrink-0">
+            <Flame className="w-5 h-5 lg:w-6 lg:h-6" />
           </div>
-          <div>
-            <div className="text-[10px] text-[#777] font-semibold uppercase tracking-widest">Horário de Maior Pico</div>
-            <div className="count-display text-2xl font-bold text-white mt-1">
+          <div className="min-w-0">
+            <div className="text-[9px] lg:text-[10px] leading-tight text-[#777] font-semibold uppercase tracking-wider sm:tracking-wide lg:tracking-widest">Horário de Maior Pico</div>
+            <div className="count-display text-xl lg:text-2xl font-bold text-white mt-0.5 lg:mt-1">
               {peakSlot && peakSlot.amostras > 0 ? peakSlot.slot : '--:--'}
             </div>
-            <div className="text-[11px] text-[#00F201] font-medium mt-1">
+            <div className="text-[10px] lg:text-[11px] leading-tight text-[#00F201] font-medium mt-0.5 lg:mt-1">
               {peakSlot && peakSlot.amostras > 0 ? `Média de ${peakSlot.media} alunos` : 'Sem dados ainda'}
             </div>
           </div>
         </div>
 
-        <div className="bg-[#141414] border border-[#2a2a2a] p-4 rounded-2xl flex items-center gap-3">
-          <div className="p-3 rounded-xl bg-[#E2E8F0]/10 text-[#E2E8F0] border border-[#E2E8F0]/20 shrink-0">
-            <Zap className="w-6 h-6" />
+        <div className="bg-[#141414] border border-[#2a2a2a] p-3 sm:p-2.5 lg:p-4 rounded-2xl flex items-center gap-2.5 sm:gap-2 lg:gap-3">
+          <div className="p-2 sm:p-1.5 lg:p-3 rounded-xl bg-[#E2E8F0]/10 text-[#E2E8F0] border border-[#E2E8F0]/20 shrink-0">
+            <Zap className="w-5 h-5 lg:w-6 lg:h-6" />
           </div>
-          <div>
-            <div className="text-[10px] text-[#777] font-semibold uppercase tracking-widest">Horário Mais Tranquilo</div>
-            <div className="count-display text-2xl font-bold text-white mt-1">
+          <div className="min-w-0">
+            <div className="text-[9px] lg:text-[10px] leading-tight text-[#777] font-semibold uppercase tracking-wider sm:tracking-wide lg:tracking-widest">Horário Mais Tranquilo</div>
+            <div className="count-display text-xl lg:text-2xl font-bold text-white mt-0.5 lg:mt-1">
               {calmSlot ? calmSlot.slot : '--:--'}
             </div>
-            <div className="text-[11px] text-[#E2E8F0] font-medium mt-1">
+            <div className="text-[10px] lg:text-[11px] leading-tight text-[#E2E8F0] font-medium mt-0.5 lg:mt-1">
               {calmSlot ? `Média de ${calmSlot.media} alunos` : 'Sem dados ainda'}
             </div>
           </div>
         </div>
 
-        <div className="bg-[#141414] border border-[#2a2a2a] p-4 rounded-2xl flex items-center gap-3">
-          <div className="p-3 rounded-xl bg-[#1a1a1a] text-[#aaa] border border-[#333] shrink-0">
-            <Users className="w-6 h-6 text-[#00F201]" />
+        <div className="bg-[#141414] border border-[#2a2a2a] p-3 sm:p-2.5 lg:p-4 rounded-2xl flex items-center gap-2.5 sm:gap-2 lg:gap-3">
+          <div className="p-2 sm:p-1.5 lg:p-3 rounded-xl bg-[#1a1a1a] text-[#aaa] border border-[#333] shrink-0">
+            <Users className="w-5 h-5 lg:w-6 lg:h-6 text-[#00F201]" />
           </div>
-          <div>
-            <div className="text-[10px] text-[#777] font-semibold uppercase tracking-widest">Capacidade do Condomínio</div>
-            <div className="count-display text-2xl font-bold text-white mt-1">
-              {settings.maxCapacity} <span className="font-sans text-sm font-medium tracking-normal text-[#777]">alunos no máximo</span>
+          <div className="min-w-0">
+            <div className="text-[9px] lg:text-[10px] leading-tight text-[#777] font-semibold uppercase tracking-wider sm:tracking-wide lg:tracking-widest">Capacidade do Condomínio</div>
+            <div className="count-display text-xl lg:text-2xl font-bold text-white mt-0.5 lg:mt-1">
+              {settings.maxCapacity} <span className="font-sans text-xs lg:text-sm font-medium tracking-normal text-[#777]">alunos no máximo</span>
             </div>
-            <div className="text-[11px] text-[#777] mt-1">Alerta a partir de {settings.warningCapacity} alunos</div>
+            <div className="text-[10px] lg:text-[11px] leading-tight text-[#777] mt-0.5 lg:mt-1">Alerta a partir de {settings.warningCapacity} alunos</div>
           </div>
         </div>
       </div>
-
       {/* Main Chart: 30-Min Occupancy Curve */}
       <div className="bg-[#141414] border border-[#2a2a2a] p-4 sm:p-6 rounded-2xl shadow-xl">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">

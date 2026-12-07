@@ -52,7 +52,7 @@ export const NextCountReminderBanner: React.FC<NextCountReminderBannerProps> = (
           : 'border-[#2a2a2a] bg-[#141414]'
       }`}
     >
-      <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 sm:gap-4">
       <div className="flex min-w-0 flex-1 items-start gap-3.5">
         <div
           className={`grid size-11 shrink-0 place-items-center rounded-xl border ${
@@ -69,7 +69,7 @@ export const NextCountReminderBanner: React.FC<NextCountReminderBannerProps> = (
             <span className="rounded-full border border-[#00F201]/40 bg-[#00F201]/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#00F201]">
               Contagem pendente
             </span>
-            <span className="font-mono text-[11px] text-[#777]">Slot {currentSlot}</span>
+            <span className="font-mono text-[11px] text-[#777]">Horário {currentSlot}</span>
           </div>}
 
           <h2 className="mt-1.5 text-base font-bold leading-snug text-white sm:text-lg">
@@ -96,11 +96,11 @@ export const NextCountReminderBanner: React.FC<NextCountReminderBannerProps> = (
         </div>
       </div>
 
-      <div className="flex w-full items-center justify-end lg:w-auto lg:shrink-0">
+      <div className="flex w-full items-center">
         <button
           type="button"
           onClick={() => onOpenQuickCount(!isCurrentSlotLogged ? currentSlot : undefined)}
-          className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#00F201] px-4 text-xs font-bold text-black shadow-sm shadow-[#00F201]/15 transition-all hover:bg-[#00d901] active:scale-[0.98] sm:w-auto sm:px-5"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#00F201] px-4 text-xs font-bold text-black shadow-sm shadow-[#00F201]/15 transition-all hover:bg-[#00d901] active:scale-[0.99] sm:px-5"
           id="btn-reminder-count"
         >
           <Users className="size-4 text-black" aria-hidden="true" />

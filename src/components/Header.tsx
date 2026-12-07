@@ -70,15 +70,6 @@ export const Header: React.FC<HeaderProps> = ({
     : null;
 
   const currentCountVal = latestCount ? latestCount.count : 0;
-  const occupancyRate = Math.min(100, Math.round((currentCountVal / settings.maxCapacity) * 100));
-
-  // Capacity color status
-  const getCapacityColor = () => {
-    if (currentCountVal >= settings.maxCapacity) return 'bg-[#cc0000]/20 text-[#ff4444] border-[#cc0000]/40';
-    if (currentCountVal >= settings.warningCapacity) return 'bg-[#ffb700]/20 text-[#ffb700] border-[#ffb700]/40';
-    return 'bg-[#E2E8F0]/10 text-[#E2E8F0] border-[#E2E8F0]/30';
-  };
-
   const getCapacityLabel = () => {
     if (currentCountVal >= settings.maxCapacity) return 'lotado';
     if (currentCountVal >= settings.warningCapacity) return 'atenção';
@@ -86,7 +77,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   const tabs = [
-    { id: 'dashboard', label: 'Painel 30min & Contagem', Icon: BarChart3, visible: true },
+    { id: 'dashboard', label: 'Painel e Contagem', Icon: BarChart3, visible: true },
     { id: 'excel', label: 'Planilha Excel (Histórico)', Icon: FileSpreadsheet, visible: true },
     { id: 'staff', label: 'Professores', Icon: ShieldCheck, visible: isManager },
     { id: 'timeclock', label: isManager ? 'Ponto e horas' : 'Meu ponto', Icon: ClipboardList, visible: true },
@@ -154,44 +145,40 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Main Navigation & Quick Action Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-3 py-3 sm:px-8 sm:py-3.5 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
         {/* Brand & Title */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-[#00F201] rounded-xl flex items-center justify-center font-display font-extrabold text-black text-sm tracking-tighter shadow-md shadow-[#00F201]/20" aria-hidden="true">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#00F201] font-display text-sm font-extrabold tracking-tighter text-black shadow-md shadow-[#00F201]/20 sm:size-10" aria-hidden="true">
             OG
           </div>
           <div>
             <h1 className="flex items-center gap-2">
-              <span className="text-xl font-semibold tracking-tight text-white">OG FITNESS</span>
-              <span className="text-[#777] font-normal text-xs sm:text-sm">| {settings.gymName}</span>
+              <span className="text-lg font-semibold tracking-tight text-white sm:text-xl">OG FITNESS</span>
             </h1>
-            <p className="text-[11px] text-[#777] uppercase tracking-widest mt-0.5">Contagem de alunos por horário</p>
+            <p className="mt-0.5 text-[9px] uppercase tracking-[0.14em] text-[#777] sm:text-[11px] sm:tracking-widest">Contagem de alunos por horário</p>
           </div>
         </div>
 
         {/* Live Status Indicators (Occupancy + Active Staff) */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-4">
+        <div className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:w-auto sm:flex-wrap sm:gap-2 sm:gap-4">
           {/* Current Occupancy Badge */}
           <button
             type="button"
             onClick={onOpenQuickCount}
-            className="flex items-center gap-3 px-3.5 py-2 rounded-xl bg-[#141414] border border-[#2a2a2a] text-left hover:border-[#333] transition-all"
+            className="flex min-w-0 items-center gap-2 rounded-xl border border-[#2a2a2a] bg-[#141414] px-2.5 py-2 text-left transition-all hover:border-[#333] sm:gap-3 sm:px-3.5"
             title="Clique para atualizar a contagem de alunos"
-            aria-label={`Ocupação atual: ${currentCountVal} de ${settings.maxCapacity} alunos, ${occupancyRate}%, ${getCapacityLabel()}. Abrir contagem.`}
+            aria-label={`Ocupação atual: ${currentCountVal} de ${settings.maxCapacity} alunos, ${getCapacityLabel()}. Abrir contagem.`}
           >
-            <div className="w-8 h-8 rounded-lg bg-[#1a1a1a] flex items-center justify-center border border-[#2a2a2a]">
-              <Users className="w-4 h-4 text-[#00F201]" aria-hidden="true" />
+            <div className="grid size-8 shrink-0 place-items-center rounded-lg border border-[#2a2a2a] bg-[#1a1a1a]">
+              <Users className="size-4 text-[#00F201]" aria-hidden="true" />
             </div>
             <div>
-              <div className="text-[10px] text-[#777] uppercase tracking-widest font-semibold">Ocupação Atual</div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-mono text-base font-bold text-white leading-none tabular-nums">
+              <div className="text-[9px] font-semibold uppercase tracking-wider text-[#777] sm:text-[10px] sm:tracking-widest">Ocupação Atual</div>
+              <div className="flex items-center gap-1.5 leading-none">
+                <span className="font-mono text-sm font-bold tabular-nums text-white sm:text-base">
                   {currentCountVal}
                 </span>
                 <span className="text-xs text-[#555] font-normal">/ {settings.maxCapacity}</span>
-                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border tabular-nums ${getCapacityColor()}`}>
-                  {occupancyRate}%
-                </span>
               </div>
             </div>
           </button>
@@ -200,11 +187,11 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onOpenQuickCount}
-            className="order-first basis-full sm:order-last sm:basis-auto flex min-h-11 items-center justify-center gap-2 bg-[#00F201] hover:bg-[#00cc01] text-black font-bold px-3 sm:px-4 py-2.5 rounded-xl text-xs transition-colors shadow-lg shadow-[#00F201]/10 active:scale-95"
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#00F201] px-2.5 text-[11px] font-bold text-black shadow-lg shadow-[#00F201]/10 transition-colors hover:bg-[#00cc01] active:scale-95 sm:gap-2 sm:px-4 sm:text-xs"
             id="btn-quick-count-header"
           >
-            <Plus className="size-4" aria-hidden="true" />
-            <span>Registrar Alunos</span>
+            <Plus className="size-4 shrink-0" aria-hidden="true" />
+            <span className="whitespace-nowrap">Registrar contagem</span>
           </button>
         </div>
       </div>
@@ -212,7 +199,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Navigation Tabs */}
       <nav
         aria-label="Seções do sistema"
-        className="max-w-7xl mx-auto px-4 sm:px-8 flex overflow-x-auto gap-1 sm:gap-2 border-t border-[#2a2a2a] pt-1.5 pb-2 scrollbar-none text-xs sm:text-sm font-medium"
+        className="mx-auto grid w-full max-w-7xl grid-cols-2 gap-1 border-t border-[#2a2a2a] px-3 py-2 text-[11px] font-medium sm:px-5 md:grid-cols-2 md:gap-2 md:px-8 lg:flex lg:overflow-x-auto lg:py-1.5 lg:pb-2 lg:text-sm lg:scrollbar-none"
       >
         {tabs.map(({ id, label, Icon }) => {
           const isActive = activeTab === id;
@@ -222,7 +209,7 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={() => setActiveTab(id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`flex min-h-10 items-center gap-2 px-3.5 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
+              className={`flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-center leading-tight transition-colors sm:gap-2 sm:px-3 lg:justify-start lg:whitespace-nowrap lg:px-3.5 ${
                 isActive
                   ? 'bg-[#1a1a1a] text-[#00F201] border border-[#00F201]/40 font-semibold'
                   : 'border border-transparent text-[#777] hover:text-[#e0e0e0] hover:bg-[#141414]'

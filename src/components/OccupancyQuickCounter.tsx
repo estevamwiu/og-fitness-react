@@ -129,7 +129,7 @@ export const OccupancyQuickCounter: React.FC<OccupancyQuickCounterProps> = ({
 
   return (
     <Modal labelledBy={titleId} onClose={onClose} className="w-full max-w-lg">
-      <div className="bg-[#141414] border border-[#2a2a2a] rounded-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="bg-[#141414] border border-[#2a2a2a] rounded-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]">
         {/* Modal Header */}
         <div className="p-4 sm:p-5 bg-[#0d0d0d] border-b border-[#2a2a2a] flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -138,7 +138,7 @@ export const OccupancyQuickCounter: React.FC<OccupancyQuickCounterProps> = ({
             </div>
             <div>
               <h2 id={titleId} className="text-base sm:text-lg font-bold text-white leading-tight">
-                {existingRecord ? 'Editar Contagem de Alunos' : 'Nova Contagem de Alunos (30 min)'}
+                {existingRecord ? 'Editar Contagem de Alunos' : 'Nova Contagem de Alunos'}
               </h2>
               <p className="text-xs text-[#777]">
                 {settings.gymName} • {settings.condoName}
@@ -156,11 +156,11 @@ export const OccupancyQuickCounter: React.FC<OccupancyQuickCounterProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 text-[#e0e0e0] text-sm">
-          {/* Time & Slot Picker Row */}
-          <div className="grid grid-cols-2 gap-3 bg-[#0d0d0d] p-3.5 rounded-xl border border-[#2a2a2a]">
+        <div className="p-3 sm:p-5 overflow-y-auto space-y-3 sm:space-y-4 text-[#e0e0e0] text-sm">
+        {/* Time and interval picker */}
+          <div className="grid grid-cols-2 items-start gap-2 sm:gap-3 bg-[#0d0d0d] p-2.5 sm:p-3.5 rounded-xl border border-[#2a2a2a]">
             <div>
-              <label htmlFor={field('date')} className={FIELD_LABEL}>
+              <label htmlFor={field('date')} className={`${FIELD_LABEL} min-h-7 sm:min-h-5`}>
                 Data do Registro
               </label>
               <input
@@ -173,9 +173,9 @@ export const OccupancyQuickCounter: React.FC<OccupancyQuickCounterProps> = ({
               />
             </div>
             <div>
-              <label htmlFor={field('slot')} className={FIELD_LABEL}>
+              <label htmlFor={field('slot')} className={`${FIELD_LABEL} min-h-7 sm:min-h-5`}>
                 <Clock className="w-3 h-3 text-[#00F201]" aria-hidden="true" />
-                Slot de 30 Minutos
+                Horário da Contagem
               </label>
               <select
                 id={field('slot')}
@@ -186,7 +186,7 @@ export const OccupancyQuickCounter: React.FC<OccupancyQuickCounterProps> = ({
               >
                 {timeSlots.map((slot) => (
                   <option key={slot} value={slot} className="bg-[#141414] text-white">
-                    {slot} ({slot === getClosest30MinSlot() ? 'Horário Atual' : 'Slot'})
+                    {slot} {slot === getClosest30MinSlot() ? '(Horário Atual)' : ''}
                   </option>
                 ))}
               </select>
@@ -194,14 +194,14 @@ export const OccupancyQuickCounter: React.FC<OccupancyQuickCounterProps> = ({
           </div>
 
           {/* Big Occupancy Display */}
-          <div className="text-center bg-[#0d0d0d] p-4 sm:p-5 rounded-xl border border-[#2a2a2a] relative overflow-hidden">
+          <div className="text-center bg-[#0d0d0d] p-3 sm:p-5 rounded-xl border border-[#2a2a2a] relative overflow-hidden">
             <div className="flex items-center justify-center gap-2 font-semibold text-white">
               <Dumbbell className="size-4 text-[#00F201]" aria-hidden="true" />
               Musculação
             </div>
             <p className="mt-1 text-xs text-[#777]">Total de alunos presentes em toda a academia</p>
 
-            <div className="flex items-center justify-center gap-2 sm:gap-3 my-4" role="group" aria-label="Ajustar quantidade de alunos">
+            <div className="flex items-center justify-center gap-1.5 sm:gap-3 my-3 sm:my-4" role="group" aria-label="Ajustar quantidade de alunos">
               <button
                 type="button"
                 onClick={() => handleQuickAdd(-5)}
@@ -223,7 +223,7 @@ export const OccupancyQuickCounter: React.FC<OccupancyQuickCounterProps> = ({
               <output
                 aria-live="polite"
                 aria-label="Alunos contados"
-                className={`count-display min-w-[3ch] text-5xl font-bold ${countColor} transition-colors`}
+                className={`count-display min-w-[3ch] text-4xl sm:text-5xl font-bold ${countColor} transition-colors`}
               >
                 {totalCount}
               </output>
@@ -280,9 +280,9 @@ export const OccupancyQuickCounter: React.FC<OccupancyQuickCounterProps> = ({
           </div>
 
           {/* Instructor in charge & Note */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div className="grid grid-cols-1 min-[600px]:grid-cols-2 gap-3 pt-1">
             <div>
-              <label htmlFor={field('staff')} className={FIELD_LABEL}>
+              <label htmlFor={field('staff')} className={`${FIELD_LABEL} min-h-7 leading-tight`}>
                 <UserCheck className="w-3 h-3 text-[#E2E8F0]" aria-hidden="true" />
                 Professor Responsável
               </label>
@@ -302,8 +302,8 @@ export const OccupancyQuickCounter: React.FC<OccupancyQuickCounterProps> = ({
             </div>
 
             <div>
-              <label htmlFor={field('notes')} className={FIELD_LABEL}>
-                Observações / Ocorrências (Opcional)
+              <label htmlFor={field('notes')} className={`${FIELD_LABEL} min-h-7 leading-tight`}>
+                Observações / Ocorrências
               </label>
               <input
                 id={field('notes')}
@@ -320,11 +320,11 @@ export const OccupancyQuickCounter: React.FC<OccupancyQuickCounterProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 bg-[#0d0d0d] border-t border-[#2a2a2a] flex items-center justify-end gap-3">
+        <div className="grid grid-cols-2 items-center gap-2 p-3 sm:gap-3 sm:p-4 bg-[#0d0d0d] border-t border-[#2a2a2a]">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 px-4 py-2 text-sm font-semibold text-[#777] hover:text-white rounded-lg hover:bg-[#1a1a1a] transition-colors"
+            className="flex min-h-10 w-full items-center justify-center rounded-lg border border-[#333] px-3 py-1.5 text-xs font-semibold text-[#aaa] transition-colors hover:border-[#555] hover:bg-[#1a1a1a] hover:text-white sm:text-sm"
           >
             Cancelar
           </button>
@@ -332,11 +332,11 @@ export const OccupancyQuickCounter: React.FC<OccupancyQuickCounterProps> = ({
             type="button"
             onClick={handleSave}
             disabled={isSaving || !selectedDate || !selectedSlot}
-            className="flex min-h-11 items-center gap-2 px-5 py-2 bg-[#00F201] hover:bg-[#00cc01] disabled:opacity-50 text-black font-bold rounded-lg text-sm shadow-md shadow-[#00F201]/20 transition-all active:scale-95"
+            className="flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-[#00F201] px-2 py-1.5 text-xs font-bold text-black shadow-md shadow-[#00F201]/20 transition-all hover:bg-[#00cc01] active:scale-[0.98] disabled:opacity-50 sm:px-4 sm:text-sm"
             id="btn-save-occupancy-count"
           >
             {isSaving ? <LoaderCircle className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Check className="w-4 h-4" aria-hidden="true" />}
-            <span>{isSaving ? 'Salvando...' : `Salvar Contagem (${selectedSlot})`}</span>
+            <span>{isSaving ? 'Salvando...' : 'Salvar Contagem'}</span>
           </button>
         </div>
       </div>

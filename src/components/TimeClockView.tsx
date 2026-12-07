@@ -2,6 +2,7 @@ import React, { useEffect, useId, useMemo, useState } from 'react';
 import { CalendarClock, Check, Download, LoaderCircle, LogIn, LogOut, Pencil, RefreshCw, X } from 'lucide-react';
 import type { StaffMember, TimeRecord } from '../types';
 import { exportMonthlyHoursCSV } from '../utils/exportExcel';
+import { summarizeWorkedTime } from '../utils/timeRecords';
 import { AlertBanner } from './ui';
 
 interface TimeClockViewProps {
@@ -19,23 +20,9 @@ const formatDuration = (minutes: number) => `${Math.floor(minutes / 60)}h ${Stri
 const formatClock = (timestamp: number) =>
   new Date(timestamp).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
-function summarize(records: TimeRecord[], month?: string) {
-  const sorted = records.filter((record) => !month || record.date.startsWith(month)).sort((a, b) => a.timestamp - b.timestamp);
-  let minutes = 0;
-  let pending: TimeRecord | undefined;
-  for (const record of sorted) {
-    if (record.type === 'ENTRADA') pending = record;
-    else if (pending) {
-      minutes += Math.max(0, Math.floor((record.timestamp - pending.timestamp) / 60_000));
-      pending = undefined;
-    }
-  }
-  return { minutes, pending };
-}
-
 const CARD = 'rounded-2xl border border-[#2a2a2a] bg-[#141414]';
 const SECONDARY_BUTTON =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#444] px-4 py-2 text-sm font-semibold text-white hover:border-[#00F201]/50 disabled:opacity-40';
+  'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#444] px-4 py-2 text-sm font-semibold text-white hover:border-[#00F201]/50 disabled:opacity-40';
 const FIELD_CONTROL =
   'rounded-lg border border-[#333] bg-[#0d0d0d] px-3 py-2 text-sm text-white focus:border-[#00F201] focus:ring-2 focus:ring-[#00F201]/20 focus:outline-none';
 
@@ -49,12 +36,12 @@ export const TimeClockView: React.FC<TimeClockViewProps> = ({ isManager, current
   const uid = useId();
   const person = staffList.find((staff) => staff.id === (isManager ? selectedStaff : currentStaffId));
   const ownRecords = records.filter((record) => record.staffId === currentStaffId).sort((a, b) => b.timestamp - a.timestamp);
-  const ownState = summarize(ownRecords);
+  const ownState = summarizeWorkedTime(ownRecords);
 
   useEffect(() => { void onRefresh().catch((reason) => setError(reason instanceof Error ? reason.message : 'Não foi possível carregar os pontos.')); }, []);
 
-  const totals = useMemo(() => staffList.map((staff) => ({ staff, ...summarize(records.filter((record) => record.staffId === staff.id), month) })), [records, staffList, month]);
-  const selectedState = summarize(records.filter((record) => record.staffId === selectedStaff));
+  const totals = useMemo(() => staffList.map((staff) => ({ staff, ...summarizeWorkedTime(records.filter((record) => record.staffId === staff.id), month) })), [records, staffList, month]);
+  const selectedState = summarizeWorkedTime(records.filter((record) => record.staffId === selectedStaff));
 
   const submit = async (type: TimeRecord['type']) => {
     setBusy(true); setError(null);
@@ -97,7 +84,7 @@ export const TimeClockView: React.FC<TimeClockViewProps> = ({ isManager, current
         <button
           type="button"
           onClick={refresh}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#333] px-3.5 py-2 text-sm text-[#ddd] hover:border-[#00F201]/50"
+          className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#333] px-3.5 py-2 text-sm text-[#ddd] hover:border-[#00F201]/50"
         >
           <RefreshCw className="size-4" aria-hidden="true" />
           Atualizar
@@ -131,7 +118,7 @@ export const TimeClockView: React.FC<TimeClockViewProps> = ({ isManager, current
               type="button"
               disabled={busy || Boolean(ownState.pending)}
               onClick={() => void submit('ENTRADA')}
-              className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-xl bg-[#00F201] px-5 py-3 text-base font-bold text-black shadow-lg shadow-[#00F201]/10 transition-all hover:bg-[#00cc01] active:scale-[0.99] disabled:opacity-40"
+              className="inline-flex min-h-14 w-full items-center justify-center gap-2.5 rounded-xl bg-[#00F201] px-5 py-3 text-base font-bold text-black shadow-lg shadow-[#00F201]/10 transition-all hover:bg-[#00cc01] active:scale-[0.99] disabled:opacity-40"
             >
               {busy ? <LoaderCircle className="size-5 animate-spin" aria-hidden="true" /> : <LogIn className="size-5" aria-hidden="true" />}
               Registrar entrada
@@ -140,7 +127,7 @@ export const TimeClockView: React.FC<TimeClockViewProps> = ({ isManager, current
               type="button"
               disabled={busy || !ownState.pending}
               onClick={() => void submit('SAIDA')}
-              className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-xl border border-[#555] px-5 py-3 text-base font-bold text-white transition-all hover:border-[#00F201]/50 active:scale-[0.99] disabled:opacity-40"
+              className="inline-flex min-h-14 w-full items-center justify-center gap-2.5 rounded-xl border border-[#555] px-5 py-3 text-base font-bold text-white transition-all hover:border-[#00F201]/50 active:scale-[0.99] disabled:opacity-40"
             >
               <LogOut className="size-5" aria-hidden="true" />
               Registrar saída
@@ -155,15 +142,15 @@ export const TimeClockView: React.FC<TimeClockViewProps> = ({ isManager, current
 
       {isManager ? (
         <>
-          <section className={`${CARD} p-4 flex flex-wrap items-end justify-between gap-3`}>
-            <div className="grid gap-1.5">
+          <section className={`${CARD} flex flex-col items-stretch gap-3 p-4`}>
+            <div className="grid w-full gap-1.5">
               <label htmlFor={`${uid}-month`} className="text-xs text-[#999]">Mês do relatório</label>
-              <input id={`${uid}-month`} type="month" value={month} onChange={(event) => setMonth(event.target.value)} className={FIELD_CONTROL} />
+              <input id={`${uid}-month`} type="month" value={month} onChange={(event) => setMonth(event.target.value)} className={`${FIELD_CONTROL} w-full`} />
             </div>
             <button
               type="button"
               onClick={() => exportMonthlyHoursCSV(records, staffList, month)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#00F201] px-4 py-2.5 text-sm font-bold text-black shadow-md shadow-[#00F201]/20 transition-all hover:bg-[#00cc01] active:scale-95"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#00F201] px-4 py-2.5 text-sm font-bold text-black shadow-md shadow-[#00F201]/20 transition-all hover:bg-[#00cc01] active:scale-[0.99]"
             >
               <Download className="size-4" aria-hidden="true" />
               Baixar relatório Excel
@@ -216,7 +203,7 @@ export const TimeClockView: React.FC<TimeClockViewProps> = ({ isManager, current
                 {staffList.map((staff) => <option key={staff.id} value={staff.id}>{staff.name}</option>)}
               </select>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-col gap-2">
               <button type="button" disabled={busy || Boolean(selectedState.pending)} onClick={() => void submit('ENTRADA')} className={SECONDARY_BUTTON}>
                 <LogIn className="size-4" aria-hidden="true" />
                 Inserir entrada agora
@@ -239,26 +226,26 @@ export const TimeClockView: React.FC<TimeClockViewProps> = ({ isManager, current
           ) : (
             <ul className="divide-y divide-[#292929]">
               {ownRecords.slice(0, 30).map((record) => (
-                <li key={record.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
-                  <span className="min-w-24 text-[#bbb]">{new Date(record.timestamp).toLocaleDateString('pt-BR')}</span>
+                <li key={record.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 text-sm sm:flex sm:flex-wrap sm:justify-between sm:gap-3">
+                  <span className="min-w-0 text-[#bbb] sm:min-w-24">{new Date(record.timestamp).toLocaleDateString('pt-BR')}</span>
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
                       record.type === 'ENTRADA'
                         ? 'border-[#00F201]/30 bg-[#00F201]/10 text-[#00F201]'
                         : 'border-[#333] bg-[#1a1a1a] text-white'
-                    }`}
+                    } col-start-2 row-start-1 sm:col-auto sm:row-auto`}
                   >
                     {record.type === 'ENTRADA' ? <LogIn className="size-3.5" aria-hidden="true" /> : <LogOut className="size-3.5" aria-hidden="true" />}
                     {record.type === 'ENTRADA' ? 'Entrada' : 'Saída'}
                   </span>
                   {editingId === record.id ? (
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="col-span-2 flex min-w-0 items-center gap-2 sm:col-auto">
                       <input
                         aria-label={`Novo horário para ${record.type === 'ENTRADA' ? 'entrada' : 'saída'}`}
                         type="datetime-local"
                         value={editValue}
                         onChange={(event) => setEditValue(event.target.value)}
-                        className={`${FIELD_CONTROL} px-2 py-1.5 font-mono text-xs`}
+                        className={`${FIELD_CONTROL} min-w-0 flex-1 px-2 py-1.5 font-mono text-xs sm:w-56 sm:flex-none`}
                       />
                       <button
                         type="button"
@@ -280,11 +267,11 @@ export const TimeClockView: React.FC<TimeClockViewProps> = ({ isManager, current
                     </div>
                   ) : (
                     <>
-                      <span className="font-mono text-base font-semibold tabular-nums text-white">{record.time.slice(0, 5)}</span>
+                      <span className="col-start-2 row-start-2 justify-self-end font-mono text-base font-semibold tabular-nums text-white sm:col-auto sm:row-auto">{record.time.slice(0, 5)}</span>
                       <button
                         type="button"
                         onClick={() => beginEdit(record)}
-                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#444] px-3 py-1.5 text-xs text-[#ddd] hover:border-[#00F201]/50 hover:text-[#00F201]"
+                        className="col-start-1 row-start-2 inline-flex min-h-9 w-fit items-center gap-1.5 rounded-lg border border-[#444] px-3 py-1.5 text-xs text-[#ddd] hover:border-[#00F201]/50 hover:text-[#00F201] sm:col-auto sm:row-auto sm:min-h-10"
                       >
                         <Pencil className="size-3.5" aria-hidden="true" />
                         Editar horário

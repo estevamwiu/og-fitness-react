@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test:hours": "node --experimental-strip-types --test tests/timeRecords.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",

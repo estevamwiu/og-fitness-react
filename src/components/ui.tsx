@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { TriangleAlert } from 'lucide-react';
 
 interface AlertBannerProps {
@@ -79,8 +80,8 @@ export function Modal({ labelledBy, onClose, children, className = '' }: ModalPr
     };
   }, []);
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+  return createPortal((
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-3 backdrop-blur-sm animate-fade-in sm:p-5">
       <div
         ref={panelRef}
         role="dialog"
@@ -92,5 +93,5 @@ export function Modal({ labelledBy, onClose, children, className = '' }: ModalPr
         {children}
       </div>
     </div>
-  );
+  ), document.body);
 }
