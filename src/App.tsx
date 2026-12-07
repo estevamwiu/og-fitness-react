@@ -5,11 +5,12 @@
 
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { Plus, Dumbbell } from 'lucide-react';
+import { Plus, Dumbbell, Upload } from 'lucide-react';
 import { GymSettings, StaffMember, OccupancyCount, TimeRecord } from './types';
 import { storage } from './utils/storage';
 import { formatDateKey } from './utils/timeUtils';
 import { Header } from './components/Header';
+import { AlertBanner } from './components/ui';
 import { LoginView } from './components/LoginView';
 import { ManagerMfaView } from './components/ManagerMfaView';
 import {
@@ -44,6 +45,19 @@ const SettingsModal = lazy(() => import('./components/SettingsModal').then((modu
 
 const THEME_STORAGE_KEY = 'condogym_theme_v1';
 const PROFESSOR_SESSION_KEY = 'ogfitness_staff_device_session';
+
+function LoadingScreen({ message }: { message: string }) {
+  return (
+    <div role="status" aria-live="polite" className="min-h-screen bg-[#0a0a0a] text-[#aaa] grid place-items-center p-6">
+      <div className="flex flex-col items-center gap-5">
+        <span className="loading-mark loading-mark--spin" aria-hidden="true">
+          <Dumbbell className="w-6 h-6 text-[#00F201]" />
+        </span>
+        <p className="text-sm">{message}</p>
+      </div>
+    </div>
+  );
+}
 
 export default function App() {
   const [settings, setSettings] = useState<GymSettings>(() => storage.getSettings());
@@ -375,14 +389,16 @@ export default function App() {
 
   if (!isSupabaseConfigured) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center p-6">
-        <div className="max-w-lg rounded-2xl border border-[#2a2a2a] bg-[#141414] p-6 space-y-4">
-          <div className="flex items-center gap-2">
-            <Dumbbell className="w-6 h-6 text-[#00F201]" />
-            <h1 className="text-lg font-bold">Configuração do Supabase</h1>
+      <div className="app-shell min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center p-6">
+        <div className="login-panel w-full max-w-lg rounded-2xl border border-[#2a2a2a] bg-[#141414] p-6 sm:p-8 space-y-5">
+          <div className="flex items-center gap-3">
+            <span className="loading-mark" aria-hidden="true">
+              <Dumbbell className="w-6 h-6 text-[#00F201]" />
+            </span>
+            <h1 className="text-xl font-bold">Configuração do Supabase</h1>
           </div>
-          <p className="text-sm text-[#aaa]">
-            Defina as variáveis <code className="text-[#00F201]">VITE_SUPABASE_URL</code> e <code className="text-[#00F201]">VITE_SUPABASE_ANON_KEY</code> no seu arquivo .env para conectar ao banco de dados na nuvem.
+          <p className="text-sm text-[#aaa] leading-relaxed">
+            Defina as variáveis <code className="env-chip">VITE_SUPABASE_URL</code> e <code className="env-chip">VITE_SUPABASE_ANON_KEY</code> no seu arquivo .env para conectar ao banco de dados na nuvem.
           </p>
         </div>
       </div>
@@ -390,7 +406,7 @@ export default function App() {
   }
 
   if (isAuthLoading) {
-    return <div className="min-h-screen bg-[#0a0a0a] text-[#aaa] grid place-items-center">Verificando acesso...</div>;
+    return <LoadingScreen message="Verificando acesso..." />;
   }
 
   // Not logged in: Show Login Screen (Professor Username + 6-digit PIN or Manager)
@@ -398,7 +414,11 @@ export default function App() {
     return (
       <>
         <LoginView onStaffLoggedIn={handleStaffLoggedIn} theme={theme} onToggleTheme={handleToggleTheme} />
-        {authError && <p role="alert" className="fixed bottom-4 left-4 right-4 text-center text-sm text-[#ff7777]">{authError}</p>}
+        {authError && (
+          <div className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md">
+            <AlertBanner floating>{authError}</AlertBanner>
+          </div>
+        )}
       </>
     );
   }
@@ -408,14 +428,14 @@ export default function App() {
   }
 
   if (isDataLoading) {
-    return <div className="min-h-screen bg-[#0a0a0a] text-[#aaa] grid place-items-center">Carregando dados da academia...</div>;
+    return <LoadingScreen message="Carregando dados da academia..." />;
   }
 
   if (dataError && !profile) {
     return (
-      <main className="min-h-screen grid place-content-center gap-3 p-6 text-center">
-        <p role="alert">Não foi possível verificar seu acesso. {dataError}</p>
-        <button type="button" onClick={handleSignOut} className="underline">Voltar ao login</button>
+      <main className="min-h-screen grid place-content-center justify-items-center gap-4 p-6 text-center">
+        <AlertBanner>Não foi possível verificar seu acesso. {dataError}</AlertBanner>
+        <button type="button" onClick={handleSignOut} className="btn-accent-outline">Voltar ao login</button>
       </main>
     );
   }
@@ -424,6 +444,8 @@ export default function App() {
 
   return (
     <div data-theme={theme} className="app-shell min-h-screen bg-[#0a0a0a] text-[#e0e0e0] flex flex-col font-sans selection:bg-[#00F201] selection:text-black">
+      <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
+
       {/* Header with current occupancy and count reminder */}
       <Header
         settings={settings}
@@ -440,20 +462,25 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6 space-y-6">
-        {cloudError && <p role="alert" className="rounded-lg border border-[#ff4444]/30 p-3 text-sm text-[#ff9999]">{cloudError}</p>}
+      <main id="conteudo" tabIndex={-1} className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 pt-6 pb-24 sm:pb-8 space-y-6 outline-none">
+        {cloudError && <AlertBanner>{cloudError}</AlertBanner>}
         {isManager && localCounts.length > 0 && (
-          <button type="button" disabled={isImportingCounts} onClick={handleImportCounts}
-            className="rounded-lg border border-[#00F201]/40 px-3 py-2 text-sm">
+          <button type="button" disabled={isImportingCounts} onClick={handleImportCounts} className="btn-accent-outline">
+            <Upload className="w-4 h-4" aria-hidden="true" />
             {isImportingCounts ? 'Importando...' : 'Importar contagens deste navegador'}
           </button>
         )}
-        {authError && (
-          <p role="alert" className="rounded-lg border border-[#ff4444]/30 bg-[#ff4444]/10 p-3 text-xs text-[#ff9999]">
-            {authError}
-          </p>
-        )}
-        <Suspense fallback={<div className="py-12 text-center text-sm text-[#777]">Carregando...</div>}>
+        {authError && <AlertBanner>{authError}</AlertBanner>}
+        <Suspense
+          fallback={
+            <div role="status" aria-label="Carregando conteúdo" className="space-y-6">
+              <div className="skeleton h-24 rounded-2xl" />
+              <div className="skeleton h-64 rounded-2xl" />
+              <span className="sr-only">Carregando...</span>
+            </div>
+          }
+        >
+        <div key={activeTab} className="tab-panel space-y-6">
         {/* Tab 1: Dashboard (Live 30-min Timeline + Reminder + Charts) */}
         {activeTab === 'dashboard' && (
           <div className="space-y-6">
@@ -511,40 +538,40 @@ export default function App() {
             onEdit={handleEditTimePunch}
           />
         )}
+        </div>
         </Suspense>
       </main>
 
       {/* Elegant Dark Footer */}
       <footer className="border-t border-[#2a2a2a] bg-[#0d0d0d] px-4 sm:px-8 py-4 text-xs text-[#777]">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-[#00F201] animate-pulse"></div>
+              <span className={`status-dot ${isSupabaseConfigured ? 'status-dot--online' : ''}`} aria-hidden="true" />
               <span className="text-[11px] text-[#777] uppercase tracking-widest">
                 {isSupabaseConfigured ? 'Supabase Conectado' : 'Modo Offline'}
               </span>
             </div>
-            <span className="text-[#333]">|</span>
             <span className="text-[11px] text-[#555] uppercase tracking-wider">{settings.condoName}</span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="text-[11px] text-[#555] uppercase tracking-widest">
-              OG FITNESS • Contagem de alunos por horário
-            </span>
-          </div>
+          <span className="text-[11px] text-[#555] uppercase tracking-widest">
+            OG FITNESS • Contagem de alunos por horário
+          </span>
         </div>
       </footer>
 
       {/* Mobile Floating Action Button for Quick Count */}
       {isManager && (
-        <div className="fixed bottom-6 left-6 z-40 sm:hidden flex flex-col gap-2">
+        <div className="fab-wrap fixed z-40 sm:hidden">
           <button
+            type="button"
             onClick={() => handleOpenSlotToCount()}
-            className="w-14 h-14 rounded-2xl bg-[#00F201] hover:bg-[#00cc01] text-black flex items-center justify-center shadow-2xl border border-[#00F201]/40 font-bold active:scale-95 transition-all"
-            title="Nova Contagem de Alunos"
+            className="fab h-14 pl-4 pr-5 rounded-2xl bg-[#00F201] hover:bg-[#00cc01] text-black flex items-center gap-2 border border-[#00F201]/40 font-bold active:scale-95 transition-all"
+            aria-label="Nova contagem de alunos"
           >
-            <Plus className="w-7 h-7" />
+            <Plus className="w-6 h-6" aria-hidden="true" />
+            <span className="text-sm">Contagem</span>
           </button>
         </div>
       )}

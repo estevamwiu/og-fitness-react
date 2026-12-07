@@ -66,7 +66,7 @@ export const ExcelSheetView: React.FC<ExcelSheetViewProps> = ({
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <div className="p-2 rounded-xl bg-[#00F201]/10 text-[#00F201] border border-[#00F201]/20">
-              <FileSpreadsheet className="w-5 h-5" />
+              <FileSpreadsheet className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
               <h2 className="text-lg font-bold text-white tracking-tight">
@@ -81,20 +81,24 @@ export const ExcelSheetView: React.FC<ExcelSheetViewProps> = ({
 
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Format Switcher */}
-          <div className="flex bg-[#0d0d0d] p-1 rounded-xl border border-[#2a2a2a] text-xs font-semibold">
+          <div role="group" aria-label="Formato de visualização" className="flex bg-[#0d0d0d] p-1 rounded-xl border border-[#2a2a2a] text-xs font-semibold">
             <button
+              type="button"
               onClick={() => setViewFormat('MATRIX')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors ${
-                viewFormat === 'MATRIX' ? 'bg-[#1a1a1a] text-[#00F201] border border-[#00F201]/30' : 'text-[#777] hover:text-white'
+              aria-pressed={viewFormat === 'MATRIX'}
+              className={`flex min-h-9 items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors ${
+                viewFormat === 'MATRIX' ? 'bg-[#1a1a1a] text-[#00F201] border border-[#00F201]/30' : 'border border-transparent text-[#777] hover:text-white'
               }`}
             >
               <TableIcon className="w-3.5 h-3.5" />
               <span>Matriz Excel</span>
             </button>
             <button
+              type="button"
               onClick={() => setViewFormat('DETAILED')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors ${
-                viewFormat === 'DETAILED' ? 'bg-[#1a1a1a] text-[#00F201] border border-[#00F201]/30' : 'text-[#777] hover:text-white'
+              aria-pressed={viewFormat === 'DETAILED'}
+              className={`flex min-h-9 items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors ${
+                viewFormat === 'DETAILED' ? 'bg-[#1a1a1a] text-[#00F201] border border-[#00F201]/30' : 'border border-transparent text-[#777] hover:text-white'
               }`}
             >
               <ListFilter className="w-3.5 h-3.5" />
@@ -103,13 +107,15 @@ export const ExcelSheetView: React.FC<ExcelSheetViewProps> = ({
           </div>
 
           {/* Date range filter */}
-          <div className="flex bg-[#0d0d0d] p-1 rounded-xl border border-[#2a2a2a] text-xs">
+          <div role="group" aria-label="Período exibido" className="flex bg-[#0d0d0d] p-1 rounded-xl border border-[#2a2a2a] text-xs">
             {(['7D', '14D', '30D', 'ALL'] as const).map((r) => (
               <button
                 key={r}
+                type="button"
                 onClick={() => setDateRange(r)}
-                className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
-                  dateRange === r ? 'bg-[#1a1a1a] text-white border border-[#333]' : 'text-[#777] hover:text-[#ccc]'
+                aria-pressed={dateRange === r}
+                className={`min-h-9 px-2.5 py-1 rounded-lg font-semibold transition-colors ${
+                  dateRange === r ? 'bg-[#1a1a1a] text-white border border-[#333]' : 'border border-transparent text-[#777] hover:text-[#ccc]'
                 }`}
               >
                 {r === '7D' ? '7 dias' : r === '14D' ? '14 dias' : r === '30D' ? '30 dias' : 'Tudo'}
@@ -119,20 +125,31 @@ export const ExcelSheetView: React.FC<ExcelSheetViewProps> = ({
 
           {/* Export Excel / CSV */}
           {onOpenCountModal && <button
+            type="button"
             onClick={handleExport}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#00F201] hover:bg-[#00cc01] text-black font-bold rounded-xl text-xs shadow-md shadow-[#00F201]/20 transition-all active:scale-95"
+            className="flex min-h-10 items-center gap-1.5 px-4 py-2 bg-[#00F201] hover:bg-[#00cc01] text-black font-bold rounded-xl text-xs shadow-md shadow-[#00F201]/20 transition-all active:scale-95"
             id="btn-export-excel"
           >
-            <Download className="w-4 h-4 text-black" />
+            <Download className="w-4 h-4 text-black" aria-hidden="true" />
             <span>Baixar Planilha Excel</span>
           </button>}
         </div>
       </div>
 
       {/* MATRIX VIEW (Exact Excel Replica with 30-min columns) */}
-      {viewFormat === 'MATRIX' ? (
+      {counts.length === 0 ? (
+        <div className="grid place-items-center gap-3 rounded-2xl border border-dashed border-[#333] bg-[#141414] px-6 py-16 text-center">
+          <div className="grid size-12 place-items-center rounded-xl border border-[#2a2a2a] bg-[#1a1a1a] text-[#00F201]" aria-hidden="true">
+            <TableIcon className="size-6" />
+          </div>
+          <div>
+            <p className="font-semibold text-white">Nenhuma contagem registrada ainda</p>
+            <p className="mt-1 text-sm text-[#777]">As contagens aparecem aqui assim que o primeiro horário for registrado.</p>
+          </div>
+        </div>
+      ) : viewFormat === 'MATRIX' ? (
         <div className="bg-[#141414] border border-[#2a2a2a] rounded-2xl overflow-hidden shadow-xl">
-          <div className="p-3.5 bg-[#141414] border-b border-[#2a2a2a] flex items-center justify-between text-xs text-[#777]">
+          <div className="p-3.5 bg-[#141414] border-b border-[#2a2a2a] flex flex-wrap items-center justify-between gap-3 text-xs text-[#777]">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-white">Matriz de Ocupação por Faixa de 30 minutos</span>
               {onOpenCountModal && <span className="text-[#555]">• Clique em qualquer célula para editar</span>}
@@ -140,15 +157,15 @@ export const ExcelSheetView: React.FC<ExcelSheetViewProps> = ({
             <div className="flex items-center gap-3 text-[11px]">
               <span className="flex items-center gap-1">
                 <span className="w-2.5 h-2.5 rounded-sm bg-[#E2E8F0]/10 border border-[#E2E8F0]/30"></span>
-                <span>Normal (&lt;24)</span>
+                <span>Normal (&lt;{settings.warningCapacity})</span>
               </span>
               <span className="flex items-center gap-1">
                 <span className="w-2.5 h-2.5 rounded-sm bg-[#ffb700]/20 border border-[#ffb700]/40"></span>
-                <span>Alerta (24-29)</span>
+                <span>Alerta ({settings.warningCapacity}-{Math.max(settings.warningCapacity, settings.maxCapacity - 1)})</span>
               </span>
               <span className="flex items-center gap-1">
                 <span className="w-2.5 h-2.5 rounded-sm bg-[#cc0000]/30 border border-[#cc0000]/50"></span>
-                <span>Lotado (30+)</span>
+                <span>Lotado ({settings.maxCapacity}+)</span>
               </span>
             </div>
           </div>
@@ -204,7 +221,16 @@ export const ExcelSheetView: React.FC<ExcelSheetViewProps> = ({
                           <td
                             key={slot}
                             onClick={onOpenCountModal ? () => onOpenCountModal(slot, date, record) : undefined}
-                            className={`px-1.5 py-2 border-r border-[#2a2a2a]/80 ${onOpenCountModal ? "cursor-pointer hover:ring-1 hover:ring-[#00F201]" : ""} ${getCellColor(
+                            onKeyDown={onOpenCountModal ? (event) => {
+                              if (event.key === 'Enter' || event.key === ' ') {
+                                event.preventDefault();
+                                onOpenCountModal(slot, date, record);
+                              }
+                            } : undefined}
+                            tabIndex={onOpenCountModal ? 0 : undefined}
+                            role={onOpenCountModal ? 'button' : undefined}
+                            aria-label={onOpenCountModal ? `${formatDateBR(date)} às ${slot}: ${record ? `${record.count} alunos` : 'sem registro'}. Editar.` : undefined}
+                            className={`px-1.5 py-2 border-r border-[#2a2a2a]/80 ${onOpenCountModal ? "cursor-pointer hover:ring-1 hover:ring-[#00F201] focus-visible:ring-2 focus-visible:ring-[#00F201] focus-visible:ring-inset" : ""} ${getCellColor(
                               record?.count
                             )}`}
                             title={
@@ -254,7 +280,7 @@ export const ExcelSheetView: React.FC<ExcelSheetViewProps> = ({
                     <td className="px-4 py-3"><div className="flex items-center gap-2"><div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#222]"><div className={`h-full ${percent >= 100 ? 'bg-red-500' : percent >= 80 ? 'bg-amber-400' : 'bg-[#00F201]'}`} style={{ width: `${Math.min(100, percent)}%` }} /></div><span className="text-xs text-[#aaa]">{percent}%</span></div></td>
                     <td className="px-4 py-3 text-[#e0e0e0]">{rec.loggedByStaffName || '—'}</td><td className="max-w-48 truncate px-4 py-3 text-xs text-[#777]" title={rec.notes}>{rec.notes || '—'}</td>
                     <td className="px-4 py-3"><span className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${rec.status === 'lotado' ? 'border-red-500/30 bg-red-500/10 text-red-300' : rec.status === 'alerta' ? 'border-amber-400/30 bg-amber-400/10 text-amber-300' : 'border-[#333] bg-[#1a1a1a] text-[#777]'}`}>{rec.status === 'lotado' ? 'Lotado' : rec.status === 'alerta' ? 'Atenção' : 'Normal'}</span></td>
-                    {onOpenCountModal && <td className="px-4 py-3"><button onClick={() => onOpenCountModal(rec.timeSlot, rec.date, rec)} className="rounded-lg border border-[#333] px-2.5 py-1.5 text-xs font-semibold text-[#00F201] hover:bg-[#00F201]/10">Editar</button></td>}
+                    {onOpenCountModal && <td className="px-4 py-3"><button type="button" onClick={() => onOpenCountModal(rec.timeSlot, rec.date, rec)} aria-label={`Editar contagem de ${formatDateBR(rec.date)} às ${rec.timeSlot}`} className="min-h-9 rounded-lg border border-[#333] px-3 py-1.5 text-xs font-semibold text-[#00F201] hover:bg-[#00F201]/10">Editar</button></td>}
                   </tr>;
                 })}
               </tbody>

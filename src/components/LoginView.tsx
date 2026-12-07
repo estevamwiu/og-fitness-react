@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { LockKeyhole, Mail, User, ShieldCheck, Eye, EyeOff, Hash, Delete, Moon, Sun } from 'lucide-react';
+import { LockKeyhole, Mail, User, ShieldCheck, Eye, EyeOff, Hash, Delete, Moon, Sun, LoaderCircle } from 'lucide-react';
 import ogFitnessLogo from '../assets/og-fitness-logo.png';
 import { getSupabase, verifyStaffLogin, isSupabaseConfigured } from '../utils/supabase';
 import type { ProfessorSession } from '../utils/supabase';
+import { AlertBanner } from './ui';
 
 interface LoginViewProps {
   theme: 'dark' | 'light';
@@ -107,11 +108,11 @@ export const LoginView: React.FC<LoginViewProps> = ({ onStaffLoggedIn, theme, on
         onClick={onToggleTheme}
         aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'}
         title={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'}
-        className="absolute right-4 top-4 grid size-9 place-items-center rounded-lg border border-[#2a2a2a] bg-[#1a1a1a] text-white hover:border-[#00F201] focus-visible:outline-2 focus-visible:outline-[#00F201] sm:right-6 sm:top-6"
+        className="absolute right-4 top-4 grid size-10 place-items-center rounded-lg border border-[#2a2a2a] bg-[#1a1a1a] text-white hover:border-[#00F201] sm:right-6 sm:top-6"
       >
         {theme === 'dark' ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}
       </button>
-      <div className="login-panel w-full max-w-md bg-[#141414] border border-[#2a2a2a] rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl shadow-black/60">
+      <div className="login-panel tab-panel w-full max-w-md bg-[#141414] border border-[#2a2a2a] rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl shadow-black/60">
         {/* Brand Header */}
         <div className="text-center space-y-2">
           <h1 className="login-logo relative mx-auto aspect-[3/2] w-48 max-w-full overflow-hidden sm:w-52">
@@ -124,36 +125,40 @@ export const LoginView: React.FC<LoginViewProps> = ({ onStaffLoggedIn, theme, on
         </div>
 
         {/* Login Type Switcher (Professor vs Gestor) */}
-        <div className="grid grid-cols-2 p-1 bg-[#0d0d0d] rounded-xl border border-[#222]">
+        <div role="tablist" aria-label="Tipo de acesso" className="grid grid-cols-2 p-1 bg-[#0d0d0d] rounded-xl border border-[#222]">
           <button
             type="button"
+            role="tab"
+            aria-selected={loginMode === 'professor'}
             onClick={() => {
               setLoginMode('professor');
               setError(null);
             }}
-            className={`flex items-center justify-center gap-2 py-2 text-xs font-semibold rounded-lg transition-all ${
+            className={`flex min-h-10 items-center justify-center gap-2 py-2 text-xs font-semibold rounded-lg transition-all ${
               loginMode === 'professor'
                 ? 'bg-[#1a1a1a] text-[#00F201] border border-[#00F201]/30 shadow'
                 : 'text-[#777] hover:text-[#ccc]'
             }`}
           >
-            <User className="w-3.5 h-3.5" />
+            <User className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Professor</span>
           </button>
 
           <button
             type="button"
+            role="tab"
+            aria-selected={loginMode === 'manager'}
             onClick={() => {
               setLoginMode('manager');
               setError(null);
             }}
-            className={`flex items-center justify-center gap-2 py-2 text-xs font-semibold rounded-lg transition-all ${
+            className={`flex min-h-10 items-center justify-center gap-2 py-2 text-xs font-semibold rounded-lg transition-all ${
               loginMode === 'manager'
                 ? 'bg-[#1a1a1a] text-[#00F201] border border-[#00F201]/30 shadow'
                 : 'text-[#777] hover:text-[#ccc]'
             }`}
           >
-            <ShieldCheck className="w-3.5 h-3.5" />
+            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Gestor</span>
           </button>
         </div>
@@ -162,13 +167,14 @@ export const LoginView: React.FC<LoginViewProps> = ({ onStaffLoggedIn, theme, on
         {loginMode === 'professor' && (
           <form onSubmit={handleProfessorSubmit} className="space-y-4">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-[#aaa] flex items-center justify-between">
+              <label htmlFor="login-username" className="text-xs font-medium text-[#aaa] flex items-center justify-between">
                 <span>Nome de Usuário</span>
-                <span className="text-[10px] text-[#555]">ex: carlos, mariana</span>  
+                <span className="text-[10px] text-[#555]">ex: carlos, mariana</span>
               </label>
-              <div className="flex items-center gap-2 bg-[#0d0d0d] border border-[#2a2a2a] rounded-xl px-3.5 focus-within:border-[#00F201] transition-colors">
-                <User className="w-4 h-4 text-[#777]" />
+              <div className="flex items-center gap-2 bg-[#0d0d0d] border border-[#2a2a2a] rounded-xl px-3.5 focus-within:border-[#00F201] focus-within:ring-2 focus-within:ring-[#00F201]/20 transition-colors">
+                <User className="w-4 h-4 text-[#777]" aria-hidden="true" />
                 <input
+                  id="login-username"
                   type="text"
                   autoComplete="username"
                   required
@@ -182,20 +188,23 @@ export const LoginView: React.FC<LoginViewProps> = ({ onStaffLoggedIn, theme, on
 
             <div className="space-y-1">
               <div className="flex items-center justify-between text-xs font-medium text-[#aaa]">
-                <span>PIN de 6 Números</span>
+                <label htmlFor="login-pin">PIN de 6 Números</label>
                 <button
                   type="button"
                   onClick={() => setShowKeypad(!showKeypad)}
-                  className="text-[11px] text-[#00F201] hover:underline flex items-center gap-1"
+                  aria-expanded={showKeypad}
+                  aria-controls="login-keypad"
+                  className="text-[11px] text-[#00F201] hover:underline flex min-h-8 items-center gap-1 px-1"
                 >
-                  <Hash className="w-3 h-3" />
+                  <Hash className="w-3 h-3" aria-hidden="true" />
                   {showKeypad ? 'Ocultar teclado' : 'Teclado na tela'}
                 </button>
               </div>
 
-              <div className="flex items-center gap-2 bg-[#0d0d0d] border border-[#2a2a2a] rounded-xl px-3.5 focus-within:border-[#00F201] transition-colors">
-                <LockKeyhole className="w-4 h-4 text-[#777]" />
+              <div className="flex items-center gap-2 bg-[#0d0d0d] border border-[#2a2a2a] rounded-xl px-3.5 focus-within:border-[#00F201] focus-within:ring-2 focus-within:ring-[#00F201]/20 transition-colors">
+                <LockKeyhole className="w-4 h-4 text-[#777]" aria-hidden="true" />
                 <input
+                  id="login-pin"
                   type={showPin ? 'text' : 'password'}
                   inputMode="numeric"
                   pattern="[0-9]*"
@@ -209,15 +218,16 @@ export const LoginView: React.FC<LoginViewProps> = ({ onStaffLoggedIn, theme, on
                 <button
                   type="button"
                   onClick={() => setShowPin(!showPin)}
-                  className="text-[#666] hover:text-[#aaa] p-1"
+                  className="text-[#666] hover:text-[#aaa] grid size-9 place-items-center rounded-lg"
                   aria-label={showPin ? 'Ocultar PIN' : 'Mostrar PIN'}
+                  aria-pressed={showPin}
                 >
-                  {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPin ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
                 </button>
               </div>
 
               {/* Visual 6-dot indicator */}
-              <div className="flex justify-center gap-2 py-1.5">
+              <div className="flex justify-center gap-2 py-1.5" aria-hidden="true">
                 {[0, 1, 2, 3, 4, 5].map((idx) => (
                   <span
                     key={idx}
@@ -233,13 +243,13 @@ export const LoginView: React.FC<LoginViewProps> = ({ onStaffLoggedIn, theme, on
 
             {/* Optional On-Screen Keypad for Reception Tablets */}
             {showKeypad && (
-              <div className="grid grid-cols-3 gap-2 p-3 bg-[#0d0d0d] rounded-xl border border-[#222]">
+              <div id="login-keypad" role="group" aria-label="Teclado numérico" className="grid grid-cols-3 gap-2 p-3 bg-[#0d0d0d] rounded-xl border border-[#222]">
                 {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
                   <button
                     key={digit}
                     type="button"
                     onClick={() => handleKeypadPress(digit)}
-                    className="py-3 bg-[#161616] hover:bg-[#202020] active:scale-95 text-white font-mono font-bold text-base rounded-lg border border-[#2a2a2a] transition-all"
+                    className="min-h-12 py-3 bg-[#161616] hover:bg-[#202020] active:scale-95 text-white font-mono font-bold text-lg rounded-lg border border-[#2a2a2a] transition-all"
                   >
                     {digit}
                   </button>
@@ -247,35 +257,36 @@ export const LoginView: React.FC<LoginViewProps> = ({ onStaffLoggedIn, theme, on
                 <button
                   type="button"
                   onClick={() => handleKeypadPress('clear')}
-                  className="py-3 bg-[#1a1212] hover:bg-[#241616] text-[#ff7777] font-semibold text-xs rounded-lg border border-[#332222] transition-all"
+                  className="min-h-12 py-3 bg-[#1a1212] hover:bg-[#241616] text-[#ff7777] font-semibold text-xs rounded-lg border border-[#332222] transition-all"
                 >
                   Limpar
                 </button>
                 <button
                   type="button"
                   onClick={() => handleKeypadPress('0')}
-                  className="py-3 bg-[#161616] hover:bg-[#202020] active:scale-95 text-white font-mono font-bold text-base rounded-lg border border-[#2a2a2a] transition-all"
+                  className="min-h-12 py-3 bg-[#161616] hover:bg-[#202020] active:scale-95 text-white font-mono font-bold text-lg rounded-lg border border-[#2a2a2a] transition-all"
                 >
                   0
                 </button>
                 <button
                   type="button"
                   onClick={() => handleKeypadPress('backspace')}
-                  className="py-3 bg-[#161616] hover:bg-[#202020] text-[#aaa] flex items-center justify-center rounded-lg border border-[#2a2a2a] transition-all"
+                  className="min-h-12 py-3 bg-[#161616] hover:bg-[#202020] text-[#aaa] flex items-center justify-center rounded-lg border border-[#2a2a2a] transition-all"
                   aria-label="Apagar dígito"
                 >
-                  <Delete className="w-4 h-4" />
+                  <Delete className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             )}
 
-            {error && <p role="alert" className="text-xs text-[#ff7777] bg-[#ff4444]/10 border border-[#ff4444]/20 rounded-lg p-2.5 text-center">{error}</p>}
+            {error && <AlertBanner>{error}</AlertBanner>}
 
             <button
               type="submit"
               disabled={isSubmitting || pin.length !== 6 || !username.trim()}
-              className="w-full rounded-xl bg-[#00F201] hover:bg-[#00cc01] disabled:opacity-50 py-3 text-sm font-bold text-black shadow-lg shadow-[#00F201]/10 transition-all active:scale-[0.99]"
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#00F201] hover:bg-[#00cc01] disabled:opacity-50 py-3 text-sm font-bold text-black shadow-lg shadow-[#00F201]/10 transition-all active:scale-[0.99]"
             >
+              {isSubmitting && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
               {isSubmitting ? 'Verificando...' : 'Fazer login'}
             </button>
           </form>
@@ -285,10 +296,11 @@ export const LoginView: React.FC<LoginViewProps> = ({ onStaffLoggedIn, theme, on
         {loginMode === 'manager' && (
           <form onSubmit={handleManagerSubmit} className="space-y-4">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-[#aaa]">E-mail do Gestor</label>
-              <div className="flex items-center gap-2 bg-[#0d0d0d] border border-[#2a2a2a] rounded-xl px-3.5 focus-within:border-[#00F201] transition-colors">
-                <Mail className="w-4 h-4 text-[#777]" />
+              <label htmlFor="login-email" className="text-xs font-medium text-[#aaa]">E-mail do Gestor</label>
+              <div className="flex items-center gap-2 bg-[#0d0d0d] border border-[#2a2a2a] rounded-xl px-3.5 focus-within:border-[#00F201] focus-within:ring-2 focus-within:ring-[#00F201]/20 transition-colors">
+                <Mail className="w-4 h-4 text-[#777]" aria-hidden="true" />
                 <input
+                  id="login-email"
                   type="email"
                   autoComplete="username"
                   required
@@ -301,10 +313,11 @@ export const LoginView: React.FC<LoginViewProps> = ({ onStaffLoggedIn, theme, on
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-medium text-[#aaa]">Senha</label>
-              <div className="flex items-center gap-2 bg-[#0d0d0d] border border-[#2a2a2a] rounded-xl px-3.5 focus-within:border-[#00F201] transition-colors">
-                <LockKeyhole className="w-4 h-4 text-[#777]" />
+              <label htmlFor="login-password" className="text-xs font-medium text-[#aaa]">Senha</label>
+              <div className="flex items-center gap-2 bg-[#0d0d0d] border border-[#2a2a2a] rounded-xl px-3.5 focus-within:border-[#00F201] focus-within:ring-2 focus-within:ring-[#00F201]/20 transition-colors">
+                <LockKeyhole className="w-4 h-4 text-[#777]" aria-hidden="true" />
                 <input
+                  id="login-password"
                   type="password"
                   autoComplete="current-password"
                   required
@@ -316,13 +329,14 @@ export const LoginView: React.FC<LoginViewProps> = ({ onStaffLoggedIn, theme, on
               </div>
             </div>
 
-            {error && <p role="alert" className="text-xs text-[#ff7777] bg-[#ff4444]/10 border border-[#ff4444]/20 rounded-lg p-2.5 text-center">{error}</p>}
+            {error && <AlertBanner>{error}</AlertBanner>}
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-xl bg-[#00F201] hover:bg-[#00cc01] disabled:opacity-50 py-3 text-sm font-bold text-black shadow-lg shadow-[#00F201]/10 transition-all active:scale-[0.99]"
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#00F201] hover:bg-[#00cc01] disabled:opacity-50 py-3 text-sm font-bold text-black shadow-lg shadow-[#00F201]/10 transition-all active:scale-[0.99]"
             >
+              {isSubmitting && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
               {isSubmitting ? 'Acessando Gestão...' : 'Fazer login'}
             </button>
           </form>

@@ -95,10 +95,12 @@ export const OccupancyAnalyticsView: React.FC<OccupancyAnalyticsViewProps> = ({
           </div>
           <div>
             <div className="text-[10px] text-[#777] font-semibold uppercase tracking-widest">Horário de Maior Pico</div>
-            <div className="text-xl font-bold font-mono text-white mt-0.5">
-              {peakSlot ? `${peakSlot.slot} (Média ${peakSlot.media} alunos)` : '--:--'}
+            <div className="count-display text-2xl font-bold text-white mt-1">
+              {peakSlot && peakSlot.amostras > 0 ? peakSlot.slot : '--:--'}
             </div>
-            <div className="text-[11px] text-[#00F201] font-medium mt-0.5">Maior fluxo de moradores</div>
+            <div className="text-[11px] text-[#00F201] font-medium mt-1">
+              {peakSlot && peakSlot.amostras > 0 ? `Média de ${peakSlot.media} alunos` : 'Sem dados ainda'}
+            </div>
           </div>
         </div>
 
@@ -108,10 +110,12 @@ export const OccupancyAnalyticsView: React.FC<OccupancyAnalyticsViewProps> = ({
           </div>
           <div>
             <div className="text-[10px] text-[#777] font-semibold uppercase tracking-widest">Horário Mais Tranquilo</div>
-            <div className="text-xl font-bold font-mono text-white mt-0.5">
-              {calmSlot ? `${calmSlot.slot} (Média ${calmSlot.media} alunos)` : '--:--'}
+            <div className="count-display text-2xl font-bold text-white mt-1">
+              {calmSlot ? calmSlot.slot : '--:--'}
             </div>
-            <div className="text-[11px] text-[#E2E8F0] font-medium mt-0.5">Ideal para treinos calmos</div>
+            <div className="text-[11px] text-[#E2E8F0] font-medium mt-1">
+              {calmSlot ? `Média de ${calmSlot.media} alunos` : 'Sem dados ainda'}
+            </div>
           </div>
         </div>
 
@@ -121,10 +125,10 @@ export const OccupancyAnalyticsView: React.FC<OccupancyAnalyticsViewProps> = ({
           </div>
           <div>
             <div className="text-[10px] text-[#777] font-semibold uppercase tracking-widest">Capacidade do Condomínio</div>
-            <div className="text-xl font-bold font-mono text-white mt-0.5">
-              {settings.maxCapacity} Alunos Máx.
+            <div className="count-display text-2xl font-bold text-white mt-1">
+              {settings.maxCapacity} <span className="font-sans text-sm font-medium tracking-normal text-[#777]">alunos no máximo</span>
             </div>
-            <div className="text-[11px] text-[#777] mt-0.5">Alerta a partir de {settings.warningCapacity} alunos</div>
+            <div className="text-[11px] text-[#777] mt-1">Alerta a partir de {settings.warningCapacity} alunos</div>
           </div>
         </div>
       </div>
@@ -148,7 +152,7 @@ export const OccupancyAnalyticsView: React.FC<OccupancyAnalyticsViewProps> = ({
           </div>
         </div>
 
-        <div className="h-[280px] w-full">
+        <div className="h-[280px] w-full" role="img" aria-label="Gráfico de área com a média de alunos em cada faixa de 30 minutos, comparada à capacidade máxima">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={hourlyData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <defs>
@@ -162,7 +166,8 @@ export const OccupancyAnalyticsView: React.FC<OccupancyAnalyticsViewProps> = ({
                 dataKey="slot" 
                 stroke="#555555" 
                 fontSize={11} 
-                interval={1}
+                interval="preserveStartEnd"
+                minTickGap={16}
                 tickLine={false}
               />
               <YAxis stroke="#555555" fontSize={11} domain={[0, settings.maxCapacity + 5]} />
@@ -192,7 +197,7 @@ export const OccupancyAnalyticsView: React.FC<OccupancyAnalyticsViewProps> = ({
                 y={settings.warningCapacity} 
                 stroke="#ffb700" 
                 strokeDasharray="2 2" 
-                label={{ value: 'Atenção 80%', fill: '#ffb700', fontSize: 10, position: 'insideBottomRight' }} 
+                label={{ value: `Atenção ${Math.round((settings.warningCapacity / settings.maxCapacity) * 100)}%`, fill: '#ffb700', fontSize: 10, position: 'insideBottomRight' }} 
               />
               <Area 
                 type="monotone" 
@@ -213,7 +218,7 @@ export const OccupancyAnalyticsView: React.FC<OccupancyAnalyticsViewProps> = ({
         <div className="bg-[#141414] border border-[#2a2a2a] p-4 sm:p-5 rounded-2xl shadow-xl">
           <h3 className="font-semibold text-sm text-white mb-0.5">Média de Alunos por Dia da Semana</h3>
           <p className="text-xs text-[#777] mb-4">Descubra os dias mais movimentados da academia</p>
-          <div className="h-[200px] w-full">
+          <div className="h-[200px] w-full" role="img" aria-label="Gráfico de barras com a média de alunos por dia da semana">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart 
                 data={dayOfWeekData}
@@ -246,7 +251,7 @@ export const OccupancyAnalyticsView: React.FC<OccupancyAnalyticsViewProps> = ({
                 <Bar dataKey="media" radius={[6, 6, 0, 0]} animationDuration={400} activeBar={false}>
                   {dayOfWeekData.map((entry, index) => {
                     const isHovered = activeBarIndex === index;
-                    const baseFill = entry.media >= 20 ? '#00F201' : entry.media >= 14 ? '#00cc01' : '#333333';
+                    const baseFill = entry.media >= 20 ? '#00F201' : entry.media >= 14 ? '#00cc01' : '#4a4a4a';
                     return (
                       <Cell 
                         key={`cell-${index}`} 

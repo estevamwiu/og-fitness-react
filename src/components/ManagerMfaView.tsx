@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, ShieldCheck } from 'lucide-react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
+import { ArrowLeft, LoaderCircle, ShieldCheck } from 'lucide-react';
 import { getSupabase } from '../utils/supabase';
+import { AlertBanner } from './ui';
 
 interface ManagerMfaViewProps {
   onSignOut: () => Promise<void>;
@@ -17,6 +18,7 @@ export function ManagerMfaView({ onSignOut }: ManagerMfaViewProps) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const uid = useId();
 
   useEffect(() => {
     let active = true;
@@ -82,17 +84,39 @@ export function ManagerMfaView({ onSignOut }: ManagerMfaViewProps) {
     }
   };
 
-  const buttonClass = 'block w-full rounded-xl bg-[#00F201] px-4 py-2 font-semibold text-black disabled:opacity-60';
+  const buttonClass =
+    'flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#00F201] hover:bg-[#00cc01] px-4 py-2.5 text-sm font-bold text-black shadow-lg shadow-[#00F201]/10 transition-all active:scale-[0.99] disabled:opacity-60';
+  const inputClass =
+    'mt-1.5 block w-full rounded-xl border border-[#2a2a2a] bg-[#0d0d0d] px-3.5 py-3 text-white focus:border-[#00F201] focus:ring-2 focus:ring-[#00F201]/20 focus:outline-none';
+  const labelClass = 'block text-xs font-medium text-[#aaa]';
+  const titleId = `${uid}-title`;
+  const codeId = `${uid}-code`;
+  const factorSelectId = `${uid}-factor`;
 
   return (
-    <main className="grid min-h-screen place-items-center bg-[#0a0a0a] p-4 text-[#e0e0e0]">
-      <section className="w-full max-w-md space-y-4 rounded-2xl border border-[#2a2a2a] bg-[#141414] p-6">
-        <h1 className="flex items-center gap-2 text-lg font-semibold">
-          <ShieldCheck className="size-5 text-[#00F201]" aria-hidden="true" />
-          Verificação em duas etapas
-        </h1>
+    <main className="app-shell grid min-h-screen place-items-center bg-[#0a0a0a] p-4 text-[#e0e0e0]">
+      <section
+        aria-labelledby={titleId}
+        className="login-panel tab-panel w-full max-w-md space-y-5 rounded-2xl border border-[#2a2a2a] bg-[#141414] p-6 sm:p-8"
+      >
+        <div className="flex items-center gap-3">
+          <span className="loading-mark" aria-hidden="true">
+            <ShieldCheck className="size-6 text-[#00F201]" />
+          </span>
+          <div>
+            <h1 id={titleId} className="text-lg font-semibold leading-tight text-white">
+              Verificação em duas etapas
+            </h1>
+            <p className="text-xs text-[#777]">Acesso do gestor</p>
+          </div>
+        </div>
 
-        {factors === null && !error && <p role="status">Carregando autenticadores...</p>}
+        {factors === null && !error && (
+          <p role="status" className="flex items-center gap-2 text-sm text-[#aaa]">
+            <LoaderCircle className="size-4 animate-spin text-[#00F201]" aria-hidden="true" />
+            Carregando autenticadores...
+          </p>
+        )}
         {factors === null && error && (
           <button type="button" className={buttonClass} onClick={() => {
             setError(null);
@@ -101,28 +125,31 @@ export function ManagerMfaView({ onSignOut }: ManagerMfaViewProps) {
         )}
         {factors?.length === 0 && !enrollment && (
           <>
-            <p>Configure um aplicativo autenticador para acessar o painel do gestor.</p>
+            <p className="text-sm leading-relaxed text-[#aaa]">Configure um aplicativo autenticador para acessar o painel do gestor.</p>
             <button type="button" className={buttonClass} disabled={busy} onClick={startEnrollment}>
+              {busy && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
               {busy ? 'Configurando...' : 'Configurar autenticador'}
             </button>
           </>
         )}
         {enrollment && (
-          <div className="space-y-2">
-            <p>Escaneie o QR code com seu aplicativo autenticador ou insira a chave manualmente.</p>
-            <img src={enrollment.qrCode} alt="QR code do aplicativo autenticador" className="mx-auto size-44 rounded-lg bg-white p-2" />
-            <details className="text-sm">
-              <summary>Mostrar chave de configuração</summary>
-              <code className="break-all">{enrollment.secret}</code>
+          <div className="space-y-3">
+            <p className="text-sm leading-relaxed text-[#aaa]">Escaneie o QR code com seu aplicativo autenticador ou insira a chave manualmente.</p>
+            <img src={enrollment.qrCode} alt="QR code do aplicativo autenticador" className="mx-auto size-44 rounded-xl bg-white p-2" />
+            <details className="rounded-xl border border-[#2a2a2a] bg-[#0d0d0d] px-3.5 py-2.5 text-sm">
+              <summary className="min-h-8 cursor-pointer text-[#aaa]">Mostrar chave de configuração</summary>
+              <code className="mt-2 block break-all text-[#00F201]">{enrollment.secret}</code>
             </details>
           </div>
         )}
         {factorId && (
-          <form onSubmit={verifyCode} className="space-y-3">
+          <form onSubmit={verifyCode} className="space-y-4">
             {factors && factors.length > 1 && (
-              <label className="block">
-                Aplicativo autenticador
-                <select className="block w-full rounded-lg border border-[#2a2a2a] bg-[#0d0d0d] p-2"
+              <div>
+                <label htmlFor={factorSelectId} className={labelClass}>Aplicativo autenticador</label>
+                <select
+                  id={factorSelectId}
+                  className={`${inputClass} text-sm`}
                   value={factorId} disabled={busy} onChange={(event) => {
                     setFactorId(event.target.value);
                     setCode('');
@@ -130,24 +157,28 @@ export function ManagerMfaView({ onSignOut }: ManagerMfaViewProps) {
                   }}>
                   {factors.map((factor) => <option key={factor.id} value={factor.id}>{factor.label}</option>)}
                 </select>
-              </label>
+              </div>
             )}
-            <label className="block">
-              Código de seis dígitos
-              <input className="mt-1 block w-full rounded-lg border border-[#2a2a2a] bg-[#0d0d0d] p-2 font-mono"
+            <div>
+              <label htmlFor={codeId} className={labelClass}>Código de seis dígitos</label>
+              <input
+                id={codeId}
+                className={`${inputClass} text-center font-mono text-2xl tracking-[0.5em]`}
                 inputMode="numeric" autoComplete="one-time-code" maxLength={6}
+                placeholder="000000"
                 value={code} disabled={busy} onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))} />
-            </label>
+            </div>
             <button type="submit" className={buttonClass} disabled={busy || code.length !== 6}>
+              {busy && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
               {busy ? 'Verificando...' : 'Confirmar código'}
             </button>
           </form>
         )}
-        {error && <p role="alert" className="text-sm text-[#ff7777]">{error}</p>}
-        <div className="flex justify-center border-t border-[#2a2a2a] pt-3">
+        {error && <AlertBanner>{error}</AlertBanner>}
+        <div className="flex justify-center border-t border-[#2a2a2a] pt-4">
           <button
             type="button"
-            className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:underline focus-visible:outline-2 focus-visible:outline-[#00F201] disabled:opacity-60"
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[#aaa] hover:text-white hover:underline disabled:opacity-60"
             onClick={onSignOut}
             disabled={busy}
           >
