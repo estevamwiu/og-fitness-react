@@ -26,7 +26,6 @@ interface HeaderProps {
   onOpenQuickCount: () => void;
   onOpenSettings: () => void;
   isManager: boolean;
-  userEmail: string;
   onSignOut: () => void;
 }
 
@@ -43,7 +42,6 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenQuickCount,
   onOpenSettings,
   isManager,
-  userEmail,
   onSignOut,
 }) => {
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -125,11 +123,6 @@ export const Header: React.FC<HeaderProps> = ({
                 <SettingsIcon className="w-4 h-4" aria-hidden="true" />
               </button>
             )}
-
-            <div className="hidden md:block text-right px-1">
-              <p className="text-[10px] font-semibold tracking-wider text-[#777]">{isManager ? 'GESTOR' : 'PROFESSOR'}</p>
-              <p className="max-w-40 truncate text-[11px] text-[#aaa]">{userEmail}</p>
-            </div>
 
             <button
               type="button"

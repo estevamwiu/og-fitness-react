@@ -457,7 +457,6 @@ export default function App() {
         onOpenQuickCount={() => handleOpenSlotToCount()}
         onOpenSettings={() => setIsSettingsOpen(true)}
         isManager={isManager}
-        userEmail={session?.user?.email || (profile?.username ? `@${profile.username}` : profile?.staffName || 'Gestor')}
         onSignOut={handleSignOut}
       />
 
