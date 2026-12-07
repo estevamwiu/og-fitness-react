@@ -22,7 +22,7 @@ const formatClock = (timestamp: number) =>
 
 const CARD = 'rounded-2xl border border-[#2a2a2a] bg-[#141414]';
 const SECONDARY_BUTTON =
-  'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#444] px-4 py-2 text-sm font-semibold text-white hover:border-[#00F201]/50 disabled:opacity-40';
+  'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#444] px-4 py-2 text-sm font-semibold text-white hover:border-[#00F201]/50 disabled:opacity-40 lg:w-auto';
 const FIELD_CONTROL =
   'rounded-lg border border-[#333] bg-[#0d0d0d] px-3 py-2 text-sm text-white focus:border-[#00F201] focus:ring-2 focus:ring-[#00F201]/20 focus:outline-none';
 
@@ -84,7 +84,7 @@ export const TimeClockView: React.FC<TimeClockViewProps> = ({ isManager, current
         <button
           type="button"
           onClick={refresh}
-          className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#333] px-3.5 py-2 text-sm text-[#ddd] hover:border-[#00F201]/50"
+          className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#333] px-3.5 py-2 text-sm text-[#ddd] hover:border-[#00F201]/50 lg:w-auto"
         >
           <RefreshCw className="size-4" aria-hidden="true" />
           Atualizar
@@ -113,12 +113,12 @@ export const TimeClockView: React.FC<TimeClockViewProps> = ({ isManager, current
             </span>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap">
             <button
               type="button"
               disabled={busy || Boolean(ownState.pending)}
               onClick={() => void submit('ENTRADA')}
-              className="inline-flex min-h-14 w-full items-center justify-center gap-2.5 rounded-xl bg-[#00F201] px-5 py-3 text-base font-bold text-black shadow-lg shadow-[#00F201]/10 transition-all hover:bg-[#00cc01] active:scale-[0.99] disabled:opacity-40"
+              className="inline-flex min-h-14 w-full items-center justify-center gap-2.5 rounded-xl bg-[#00F201] px-5 py-3 text-base font-bold text-black shadow-lg shadow-[#00F201]/10 transition-all hover:bg-[#00cc01] active:scale-[0.99] disabled:opacity-40 lg:w-auto"
             >
               {busy ? <LoaderCircle className="size-5 animate-spin" aria-hidden="true" /> : <LogIn className="size-5" aria-hidden="true" />}
               Registrar entrada
@@ -127,7 +127,7 @@ export const TimeClockView: React.FC<TimeClockViewProps> = ({ isManager, current
               type="button"
               disabled={busy || !ownState.pending}
               onClick={() => void submit('SAIDA')}
-              className="inline-flex min-h-14 w-full items-center justify-center gap-2.5 rounded-xl border border-[#555] px-5 py-3 text-base font-bold text-white transition-all hover:border-[#00F201]/50 active:scale-[0.99] disabled:opacity-40"
+              className="inline-flex min-h-14 w-full items-center justify-center gap-2.5 rounded-xl border border-[#555] px-5 py-3 text-base font-bold text-white transition-all hover:border-[#00F201]/50 active:scale-[0.99] disabled:opacity-40 lg:w-auto"
             >
               <LogOut className="size-5" aria-hidden="true" />
               Registrar saída
@@ -142,15 +142,15 @@ export const TimeClockView: React.FC<TimeClockViewProps> = ({ isManager, current
 
       {isManager ? (
         <>
-          <section className={`${CARD} flex flex-col items-stretch gap-3 p-4`}>
-            <div className="grid w-full gap-1.5">
+          <section className={`${CARD} flex flex-col items-stretch gap-3 p-4 lg:flex-row lg:items-end lg:justify-between`}>
+            <div className="grid w-full gap-1.5 lg:w-auto">
               <label htmlFor={`${uid}-month`} className="text-xs text-[#999]">Mês do relatório</label>
-              <input id={`${uid}-month`} type="month" value={month} onChange={(event) => setMonth(event.target.value)} className={`${FIELD_CONTROL} w-full`} />
+              <input id={`${uid}-month`} type="month" value={month} onChange={(event) => setMonth(event.target.value)} className={`${FIELD_CONTROL} w-full lg:w-auto`} />
             </div>
             <button
               type="button"
               onClick={() => exportMonthlyHoursCSV(records, staffList, month)}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#00F201] px-4 py-2.5 text-sm font-bold text-black shadow-md shadow-[#00F201]/20 transition-all hover:bg-[#00cc01] active:scale-[0.99]"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#00F201] px-4 py-2.5 text-sm font-bold text-black shadow-md shadow-[#00F201]/20 transition-all hover:bg-[#00cc01] active:scale-[0.99] lg:w-auto"
             >
               <Download className="size-4" aria-hidden="true" />
               Baixar relatório Excel
@@ -203,7 +203,7 @@ export const TimeClockView: React.FC<TimeClockViewProps> = ({ isManager, current
                 {staffList.map((staff) => <option key={staff.id} value={staff.id}>{staff.name}</option>)}
               </select>
             </div>
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap">
               <button type="button" disabled={busy || Boolean(selectedState.pending)} onClick={() => void submit('ENTRADA')} className={SECONDARY_BUTTON}>
                 <LogIn className="size-4" aria-hidden="true" />
                 Inserir entrada agora

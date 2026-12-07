@@ -62,7 +62,7 @@ export const ExcelSheetView: React.FC<ExcelSheetViewProps> = ({
   return (
     <div className="space-y-4">
       {/* View Header & Action Bar */}
-      <div className="bg-[#141414] border border-[#2a2a2a] p-4 sm:p-5 rounded-2xl flex flex-col items-stretch gap-4">
+      <div className="bg-[#141414] border border-[#2a2a2a] p-4 sm:p-5 rounded-2xl flex flex-col items-stretch gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <div className="p-2 rounded-xl bg-[#00F201]/10 text-[#00F201] border border-[#00F201]/20">
@@ -79,14 +79,14 @@ export const ExcelSheetView: React.FC<ExcelSheetViewProps> = ({
           </div>
         </div>
 
-        <div className="flex w-full flex-col items-stretch gap-2.5">
+        <div className="flex w-full flex-col items-stretch gap-2.5 lg:w-auto lg:flex-row lg:flex-wrap lg:items-center">
           {/* Format Switcher */}
-          <div role="group" aria-label="Formato de visualização" className="grid w-full grid-cols-2 bg-[#0d0d0d] p-1 rounded-xl border border-[#2a2a2a] text-xs font-semibold">
+          <div role="group" aria-label="Formato de visualização" className="grid w-full grid-cols-2 bg-[#0d0d0d] p-1 rounded-xl border border-[#2a2a2a] text-xs font-semibold lg:w-auto lg:flex">
             <button
               type="button"
               onClick={() => setViewFormat('MATRIX')}
               aria-pressed={viewFormat === 'MATRIX'}
-              className={`flex min-h-9 items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg transition-colors ${
+              className={`flex min-h-9 items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg transition-colors lg:px-3 ${
                 viewFormat === 'MATRIX' ? 'bg-[#1a1a1a] text-[#00F201] border border-[#00F201]/30' : 'border border-transparent text-[#777] hover:text-white'
               }`}
             >
@@ -97,7 +97,7 @@ export const ExcelSheetView: React.FC<ExcelSheetViewProps> = ({
               type="button"
               onClick={() => setViewFormat('DETAILED')}
               aria-pressed={viewFormat === 'DETAILED'}
-              className={`flex min-h-9 items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg transition-colors ${
+              className={`flex min-h-9 items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg transition-colors lg:px-3 ${
                 viewFormat === 'DETAILED' ? 'bg-[#1a1a1a] text-[#00F201] border border-[#00F201]/30' : 'border border-transparent text-[#777] hover:text-white'
               }`}
             >
@@ -107,14 +107,14 @@ export const ExcelSheetView: React.FC<ExcelSheetViewProps> = ({
           </div>
 
           {/* Date range filter */}
-          <div role="group" aria-label="Período exibido" className="grid w-full grid-cols-4 bg-[#0d0d0d] p-1 rounded-xl border border-[#2a2a2a] text-xs">
+          <div role="group" aria-label="Período exibido" className="grid w-full grid-cols-4 bg-[#0d0d0d] p-1 rounded-xl border border-[#2a2a2a] text-xs lg:w-auto lg:flex">
             {(['7D', '14D', '30D', 'ALL'] as const).map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setDateRange(r)}
                 aria-pressed={dateRange === r}
-                className={`min-h-9 px-1.5 py-1 rounded-lg font-semibold transition-colors ${
+                className={`min-h-9 px-1.5 py-1 rounded-lg font-semibold transition-colors lg:px-2.5 ${
                   dateRange === r ? 'bg-[#1a1a1a] text-white border border-[#333]' : 'border border-transparent text-[#777] hover:text-[#ccc]'
                 }`}
               >
@@ -124,16 +124,16 @@ export const ExcelSheetView: React.FC<ExcelSheetViewProps> = ({
           </div>
 
           {/* Export Excel / CSV */}
-        </div>
-        {onOpenCountModal && <button
+          {onOpenCountModal && <button
             type="button"
             onClick={handleExport}
-            className="flex min-h-10 w-full items-center justify-center gap-1.5 px-4 py-2 bg-[#00F201] hover:bg-[#00cc01] text-black font-bold rounded-xl text-xs shadow-md shadow-[#00F201]/20 transition-all active:scale-[0.99]"
+            className="flex min-h-10 w-full items-center justify-center gap-1.5 px-4 py-2 bg-[#00F201] hover:bg-[#00cc01] text-black font-bold rounded-xl text-xs shadow-md shadow-[#00F201]/20 transition-all active:scale-[0.99] lg:ml-auto lg:w-auto"
             id="btn-export-excel"
           >
             <Download className="w-4 h-4 text-black" aria-hidden="true" />
             <span>Baixar Planilha Excel</span>
           </button>}
+        </div>
       </div>
 
       {/* MATRIX VIEW (Exact Excel Replica with 30-min columns) */}

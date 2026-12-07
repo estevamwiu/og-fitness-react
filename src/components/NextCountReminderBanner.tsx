@@ -52,7 +52,7 @@ export const NextCountReminderBanner: React.FC<NextCountReminderBannerProps> = (
           : 'border-[#2a2a2a] bg-[#141414]'
       }`}
     >
-      <div className="flex flex-col gap-3 sm:gap-4">
+      <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
       <div className="flex min-w-0 flex-1 items-start gap-3.5">
         <div
           className={`grid size-11 shrink-0 place-items-center rounded-xl border ${
@@ -96,11 +96,11 @@ export const NextCountReminderBanner: React.FC<NextCountReminderBannerProps> = (
         </div>
       </div>
 
-      <div className="flex w-full items-center">
+      <div className="flex w-full items-center lg:w-auto lg:shrink-0">
         <button
           type="button"
           onClick={() => onOpenQuickCount(!isCurrentSlotLogged ? currentSlot : undefined)}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#00F201] px-4 text-xs font-bold text-black shadow-sm shadow-[#00F201]/15 transition-all hover:bg-[#00d901] active:scale-[0.99] sm:px-5"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#00F201] px-4 text-xs font-bold text-black shadow-sm shadow-[#00F201]/15 transition-all hover:bg-[#00d901] active:scale-[0.99] sm:px-5 lg:w-auto"
           id="btn-reminder-count"
         >
           <Users className="size-4 text-black" aria-hidden="true" />

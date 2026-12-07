@@ -76,7 +76,7 @@ export const StaffManagementView: React.FC<StaffManagementViewProps> = ({ staffL
 
   return (
     <div className="space-y-5">
-      <section className="rounded-2xl border border-[#2a2a2a] bg-[#141414] p-5 flex flex-col items-stretch gap-4">
+      <section className="rounded-2xl border border-[#2a2a2a] bg-[#141414] p-5 flex flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h2 className="flex items-center gap-2 text-lg font-bold text-white">
             <ShieldCheck className="h-5 w-5 text-[#00F201]" aria-hidden="true" /> Acessos dos professores
@@ -86,7 +86,7 @@ export const StaffManagementView: React.FC<StaffManagementViewProps> = ({ staffL
         <button
           type="button"
           onClick={openAdd}
-          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#00F201] px-4 py-2 text-xs font-bold text-black shadow-md shadow-[#00F201]/20 transition-all hover:bg-[#00cc01] active:scale-[0.99]"
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#00F201] px-4 py-2 text-xs font-bold text-black shadow-md shadow-[#00F201]/20 transition-all hover:bg-[#00cc01] active:scale-[0.99] lg:w-auto"
         >
           <UserPlus className="h-4 w-4" aria-hidden="true" /> Cadastrar professor
         </button>
