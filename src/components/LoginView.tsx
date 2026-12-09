@@ -169,7 +169,6 @@ export const LoginView: React.FC<LoginViewProps> = ({ onStaffLoggedIn, theme, on
             <div className="space-y-1">
               <label htmlFor="login-username" className="text-xs font-medium text-[#aaa] flex items-center justify-between">
                 <span>Nome de Usuário</span>
-                <span className="text-[10px] text-[#555]">ex: carlos, mariana</span>
               </label>
               <div className="flex items-center gap-2 bg-[#0d0d0d] border border-[#2a2a2a] rounded-xl px-3.5 focus-within:border-[#00F201] focus-within:ring-2 focus-within:ring-[#00F201]/20 transition-colors">
                 <User className="w-4 h-4 text-[#777]" aria-hidden="true" />
@@ -257,7 +256,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onStaffLoggedIn, theme, on
                 <button
                   type="button"
                   onClick={() => handleKeypadPress('clear')}
-                  className="min-h-12 py-3 bg-[#1a1212] hover:bg-[#241616] text-[#ff7777] font-semibold text-xs rounded-lg border border-[#332222] transition-all"
+                  className="min-h-12 py-3 bg-[#161616] hover:bg-[#202020] active:scale-95 text-[#ff7777] font-semibold text-xs rounded-lg border border-[#2a2a2a] transition-all"
                 >
                   Limpar
                 </button>
