@@ -10,7 +10,6 @@ import {
   Sun,
   Moon,
   LogOut,
-  Plus,
 } from 'lucide-react';
 import { GymSettings, OccupancyCount } from '../types';
 import { getNext30MinSlot } from '../utils/timeUtils';
@@ -153,16 +152,16 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Live Status Indicators (Occupancy + Active Staff) */}
-        <div className="flex w-full items-center justify-end gap-2 sm:w-auto sm:gap-4">
+        <div className="grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 sm:flex sm:w-auto sm:justify-end sm:gap-4">
           {/* Current Occupancy Badge */}
           <button
             type="button"
             onClick={onOpenQuickCount}
-            className="flex min-w-0 items-center gap-2 rounded-xl border border-[#2a2a2a] bg-[#141414] px-2.5 py-2 text-left transition-all hover:border-[#333] sm:gap-3 sm:px-3.5"
+            className="flex min-w-0 w-full items-center justify-center gap-1 px-1.5 py-2 text-left rounded-xl border border-[#2a2a2a] bg-[#141414] transition-all hover:border-[#333] min-[380px]:gap-2 min-[380px]:px-2.5 sm:w-auto sm:justify-start sm:gap-3 sm:px-3.5"
             title="Clique para atualizar a contagem de alunos"
             aria-label={`Ocupação atual: ${currentCountVal} de ${settings.maxCapacity} alunos, ${getCapacityLabel()}. Abrir contagem.`}
           >
-            <div className="grid size-8 shrink-0 place-items-center rounded-lg border border-[#2a2a2a] bg-[#1a1a1a]">
+            <div className="grid size-7 shrink-0 place-items-center rounded-lg border border-[#2a2a2a] bg-[#1a1a1a] min-[380px]:size-8">
               <Users className="size-4 text-[#00F201]" aria-hidden="true" />
             </div>
             <div>
@@ -178,10 +177,10 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onOpenQuickCount}
-            className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#00F201] px-2.5 text-[11px] font-bold text-black shadow-lg shadow-[#00F201]/10 transition-colors hover:bg-[#00cc01] active:scale-95 sm:gap-2 sm:px-4 sm:text-xs"
+            className="flex min-h-11 w-full items-center justify-center gap-1 rounded-xl bg-[#00F201] px-1.5 text-[10px] font-bold text-black shadow-lg shadow-[#00F201]/10 transition-colors hover:bg-[#00cc01] active:scale-95 min-[380px]:gap-1.5 min-[380px]:px-2.5 min-[380px]:text-xs sm:w-auto sm:gap-2 sm:px-4 sm:text-sm"
             id="btn-quick-count-header"
           >
-            <Plus className="size-4 shrink-0" aria-hidden="true" />
+            <Users className="size-4 shrink-0" aria-hidden="true" />
             <span className="whitespace-nowrap">Registrar contagem</span>
           </button>
         </div>

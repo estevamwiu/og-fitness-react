@@ -217,7 +217,7 @@ export const OccupancyAnalyticsView: React.FC<OccupancyAnalyticsViewProps> = ({
         <div className="bg-[#141414] border border-[#2a2a2a] p-4 sm:p-5 rounded-2xl shadow-xl">
           <h3 className="font-semibold text-sm text-white mb-0.5">Média de Alunos por Dia da Semana</h3>
           <p className="text-xs text-[#777] mb-4">Descubra os dias mais movimentados da academia</p>
-          <div className="h-[200px] w-full" role="img" aria-label="Gráfico de barras com a média de alunos por dia da semana">
+          <div className="attendance-by-week-chart h-[200px] w-full" role="img" aria-label="Gráfico de barras com a média de alunos por dia da semana">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart 
                 data={dayOfWeekData}

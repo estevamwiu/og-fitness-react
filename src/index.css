@@ -609,6 +609,10 @@
   opacity: 0.5;
 }
 
+.attendance-by-week-chart :focus {
+  outline: none !important;
+}
+
 /* Cinzas escritos em formato longo (#444444, #555555) no tema escuro */
 :root:not([data-theme="light"]) [class~="text-[#555555]"] { color: #8c8c8c; }
 :root:not([data-theme="light"]) [class~="text-[#444444]"] { color: #868686; }
