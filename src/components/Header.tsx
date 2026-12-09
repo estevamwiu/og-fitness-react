@@ -10,7 +10,7 @@ import {
   Sun,
   Moon,
   LogOut,
-  Plus
+  Plus,
 } from 'lucide-react';
 import { GymSettings, OccupancyCount } from '../types';
 import { getNext30MinSlot } from '../utils/timeUtils';
@@ -153,7 +153,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Live Status Indicators (Occupancy + Active Staff) */}
-        <div className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:w-auto sm:flex-wrap sm:gap-2 sm:gap-4">
+        <div className="flex w-full items-center justify-end gap-2 sm:w-auto sm:gap-4">
           {/* Current Occupancy Badge */}
           <button
             type="button"
@@ -175,8 +175,6 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             </div>
           </button>
-
-          {/* Primary Quick Action: Registrar Alunos */}
           <button
             type="button"
             onClick={onOpenQuickCount}
@@ -192,7 +190,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Navigation Tabs */}
       <nav
         aria-label="Seções do sistema"
-        className="mx-auto grid w-full max-w-7xl grid-cols-2 gap-1 border-t border-[#2a2a2a] px-3 py-2 text-[11px] font-medium sm:px-5 md:grid-cols-2 md:gap-2 md:px-8 lg:flex lg:overflow-x-auto lg:py-1.5 lg:pb-2 lg:text-sm lg:scrollbar-none"
+        className="mx-auto grid w-full max-w-7xl grid-cols-2 gap-1 border-t border-[#2a2a2a] px-3 py-2 text-[11px] font-medium sm:px-5 md:grid-cols-2 md:gap-2 md:px-8 lg:flex lg:items-center lg:overflow-x-auto lg:py-1.5 lg:pb-2 lg:text-sm lg:scrollbar-none"
       >
         {tabs.map(({ id, label, Icon }) => {
           const isActive = activeTab === id;
