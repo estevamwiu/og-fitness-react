@@ -148,7 +148,7 @@ export const Header: React.FC<HeaderProps> = ({
             <h1 className="flex items-center gap-2">
               <span className="text-lg font-semibold tracking-tight text-white sm:text-xl">OG FITNESS</span>
             </h1>
-            <p className="mt-0.5 text-[9px] uppercase tracking-[0.14em] text-[#777] sm:text-[11px] sm:tracking-widest">Contagem de alunos por horário</p>
+            <p className="mt-0.5 text-[9px] uppercase tracking-[0.14em] text-[#777] sm:text-[11px] sm:tracking-widest">GESTÃO DE ACADEMIA</p>
           </div>
         </div>
 
