@@ -555,7 +555,7 @@ export default function App() {
           </div>
 
           <span className="text-[9px] uppercase tracking-wider sm:text-[11px] sm:tracking-widest">
-            OG FITNESS • Contagem de alunos por horário
+          Desenvolvido por William Estevam · © 2026
           </span>
         </div>
       </footer>
