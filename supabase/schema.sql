@@ -540,6 +540,12 @@ drop policy if exists "Authenticated users read staff directory" on public.staff
 create policy "Authenticated users read staff directory" on public.staff
   for select to authenticated using (public.is_manager());
 
+revoke delete on public.staff from public, anon, authenticated;
+grant delete on public.staff to authenticated;
+drop policy if exists "MFA verified managers delete staff" on public.staff;
+create policy "MFA verified managers delete staff" on public.staff
+  for delete to authenticated using (public.is_manager());
+
 drop policy if exists "Authenticated users read migration status" on public.app_config;
 create policy "Authenticated users read migration status" on public.app_config
   for select to anon, authenticated using (key = 'payroll_migration_complete');
@@ -767,5 +773,12 @@ end;
 $$;
 revoke all on function public.update_shared_punch(text, timestamptz, text) from public, anon, authenticated;
 grant execute on function public.update_shared_punch(text, timestamptz, text) to anon, authenticated;
+
+-- Included migration: 202612120001_allow_manager_staff_deletion.sql
+revoke delete on public.staff from public, anon, authenticated;
+grant delete on public.staff to authenticated;
+drop policy if exists "MFA verified managers delete staff" on public.staff;
+create policy "MFA verified managers delete staff" on public.staff
+  for delete to authenticated using (public.is_manager());
 
 commit;
