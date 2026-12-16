@@ -303,7 +303,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onStaffLoggedIn, theme, on
                   type="email"
                   autoComplete="username"
                   required
-                  placeholder="gestor@ogfitness.com.br"
+                  placeholder="Digite seu e-mail"
                   value={managerEmail}
                   onChange={(event) => setManagerEmail(event.target.value)}
                   className="w-full bg-transparent py-2.5 text-sm text-white placeholder-[#555] outline-none"
