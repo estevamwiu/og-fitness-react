@@ -45,11 +45,9 @@ O professor entra com usuário e PIN. Ao registrar uma contagem, escolhe a data 
   <tr>
     <td align="center" valign="top">
       <img width="720" height="785" alt="professor-login" src="https://github.com/user-attachments/assets/4faba0dc-4e74-420c-8cdf-d07d9347c7d0" />
-      <sub>Login do professor</sub>
     </td>
     <td align="center" valign="top">
       <img width="740" height="785" alt="professor-contagem" src="https://github.com/user-attachments/assets/53b3f9cc-bc2d-4340-a38e-30ec95a95cfd" />
-      <sub>Nova contagem de alunos</sub>
     </td>
   </tr>
 </table>
@@ -79,12 +77,10 @@ O gestor entra pela aba Gestor, com e-mail e senha, e confirma o acesso com um c
 <table>
   <tr>
     <td align="center" valign="top">
-      <img width="720" height="785" alt="admin-login" src="https://github.com/user-attachments/assets/d32e36d3-75a8-472f-b824-88644443205a" />
-      <sub>Login do gestor</sub>
+      <img width="740" height="785" alt="Gemini_Generated_Image_3d7fa1ff5ba03544" src="https://github.com/user-attachments/assets/2ca83c76-2484-4d10-8dda-a513455baff7" />
     </td>
     <td align="center" valign="top">
       <img width="720" height="785" alt="admin-mfa" src="https://github.com/user-attachments/assets/677bc276-bcca-4df9-8c1b-fe26b6e2efb5" />
-      <sub>Verificação em duas etapas</sub>
     </td>
   </tr>
 </table>
